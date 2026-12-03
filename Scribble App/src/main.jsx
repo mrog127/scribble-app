@@ -3,6 +3,7 @@ import ReactDOM from 'react-dom/client'
 import App from './App.jsx'
 import './styles/layout.css'
 import './styles/cards.css'
+import './styles/skeleton.css'
 // Mirrors the desktop hover styles onto .is-pressed for touch — must come last
 // so it can override the hover rules it was generated from.
 import './styles/touch-press.css'
@@ -12,6 +13,7 @@ import { installOutbox, inFlight } from './outbox.js'
 import { installPushSync } from './push.js'
 import { installTheme } from './themes.js'
 import { installRowFlashPill } from './rowFlashPill.js'
+import { installShellSnapshot } from './shellSnapshot.js'
 
 // Paint in the saved theme before the first render
 installTheme()
@@ -22,6 +24,8 @@ installRowFlashPill()
 installOutbox()
 // Keep the morning summary's time zone in step with the phone's clock
 installPushSync()
+// Keep a copy of the app's frame for index.html to paint on the next open
+installShellSnapshot()
 
 // The app shell is cached by a service worker, so it opens (and starts) with no
 // network. Registration is deliberately after load — it must never delay paint.

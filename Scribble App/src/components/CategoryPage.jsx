@@ -248,7 +248,9 @@ export default function CategoryPage({ categoryId, collapsed = false, onToggleCo
   const inGallery = category.sendToHomescreen !== false
   const showGalleryCanvas = category.showGalleryCanvas !== false
   const activeProjects = category.projects.filter(p => !p.archived)
-  const archivedProjects = category.projects.filter(p => p.archived)
+  // Archiving moves a canvas to the end of the array, so the array runs oldest →
+  // newest archived; shown newest first
+  const archivedProjects = category.projects.filter(p => p.archived).reverse()
   const archivedCanvasCount = archivedProjects.length
 
   // Start a new canvas: the header's plus and the empty state's button.

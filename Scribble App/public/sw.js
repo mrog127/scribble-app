@@ -36,22 +36,21 @@ self.addEventListener('fetch', (event) => {
 
   const url = new URL(request.url)
 
-  // Page loads: network first so a deploy is picked up — but only for a moment.
-  // On a slow or flaky connection, waiting on the network made every open sit on
-  // a blank screen, so after 1.2s the cached page is served instead (the network
-  // copy still lands in the cache for next time). Offline, the cache answers at once.
+  // Page loads: straight from the cache, so the app opens without touching the
+  // network at all (waiting on it — even briefly — left a blank screen on every
+  // open with a weak signal). The network copy is fetched alongside and saved
+  // for next time; if it's a newer build, the page is told, and switches to it
+  // at once if it has only just opened (see main.jsx). First visit, or nothing
+  // cached: the network answers as usual.
   if (request.mode === 'navigate') {
     event.respondWith((async () => {
-      let servedCached = null   // the cached page, if that's what answered
+      const cached = await caches.match('/index.html')
       const network = fetch(request).then(async (fresh) => {
         if (fresh.ok) {
           const cache = await caches.open(CACHE)
-          // The cached page answered first and this one is newer: tell the page,
-          // so it can switch to the new version instead of running the old one
-          // until the next open (desktop dock apps can stay open for days)
-          if (servedCached) {
+          if (cached) {
             try {
-              const [a, b] = await Promise.all([servedCached.clone().text(), fresh.clone().text()])
+              const [a, b] = await Promise.all([cached.clone().text(), fresh.clone().text()])
               if (a !== b) {
                 const id = event.resultingClientId || event.clientId
                 const client = id && await self.clients.get(id)
@@ -64,19 +63,14 @@ self.addEventListener('fetch', (event) => {
         }
         return fresh
       })
-      network.catch(() => {})          // a late failure after the cache answered is fine
-      const cachedSoon = new Promise(resolve => setTimeout(async () => resolve(await caches.match('/index.html')), 1200))
+      if (cached) {
+        event.waitUntil(network.catch(() => {}))
+        return cached
+      }
       try {
-        const first = await Promise.race([network, cachedSoon])
-        if (first) {
-          const fromNetwork = await Promise.race([network.then(r => r === first, () => false), Promise.resolve(false)])
-          if (!fromNetwork) servedCached = first.clone()
-          return first
-        }
-        return await network            // nothing cached yet: wait for the network
+        return await network
       } catch {
-        const cached = await caches.match('/index.html')
-        return cached || Response.error()
+        return Response.error()
       }
     })())
     return

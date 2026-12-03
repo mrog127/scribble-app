@@ -27,10 +27,43 @@
     <title>Easels</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Merriweather:ital,wght@0,300;0,400;0,500;0,600;0,700;0,900;1,300;1,400;1,700&family=Open+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,500;1,600;1,700&display=swap" rel="stylesheet" />
+    <!-- Fonts load alongside the page rather than holding up its first paint
+         (a slow answer from Google kept the whole screen blank until it came) -->
+    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Merriweather:ital,wght@0,300;0,400;0,500;0,600;0,700;0,900;1,300;1,400;1,700&family=Open+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,500;1,600;1,700&display=swap" onload="this.onload=null;this.rel='stylesheet'" />
+    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Merriweather:ital,wght@0,300;0,400;0,500;0,600;0,700;0,900;1,300;1,400;1,700&family=Open+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,500;1,600;1,700&display=swap" /></noscript>
   </head>
   <body>
     <div id="root"></div>
+    <!-- Paint the app's frame (header, buttons, control bar, empty loading
+         cards) at once, from the copy the app saved last time it was open —
+         see src/shellSnapshot.js. React replaces it as soon as it starts.
+         Opens on the Gallery after 15 minutes away, as the app itself does. -->
+    <script>
+      (function () {
+        try {
+          if (/[?&]solo=/.test(location.search)) return
+          var now = Date.now()
+          var seen = Number(localStorage.getItem('easels-last-seen')) || 0
+          var view = JSON.parse(localStorage.getItem('easels-view') || 'null')
+          var tab = 'star'
+          if (view && view.tab && now - (view.at || 0) < 864e5 && now - seen < 15 * 60 * 1000) tab = view.tab
+          var all = JSON.parse(localStorage.getItem('easels-shell') || 'null')
+          if (!all) return
+          var shell = tab === 'star' ? all.star : (all.easel && all.easel.tab === tab ? all.easel : null)
+          if (!shell || !shell.html) return
+          if (shell.theme !== (document.documentElement.dataset.theme || '')) return
+          if (shell.wide !== (window.innerWidth >= 1000)) return
+          var root = document.getElementById('root')
+          root.innerHTML = shell.html
+          // The Gallery's date heading: today's, not the day the copy was made
+          var d = new Date()
+          var day = d.toLocaleDateString('en-US', { weekday: 'long' }) + ','
+          var md = d.toLocaleDateString('en-US', { month: 'long', day: 'numeric' })
+          root.querySelectorAll('.active-day-name').forEach(function (el) { el.textContent = day })
+          root.querySelectorAll('.active-month-date').forEach(function (el) { el.textContent = md })
+        } catch (e) {}
+      })()
+    </script>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

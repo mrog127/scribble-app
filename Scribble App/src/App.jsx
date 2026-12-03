@@ -32,10 +32,15 @@ import { inFlight } from './outbox.js'
 // kept here, so that reload lands you right back where you left off.
 const VIEW_KEY = 'easels-view'
 const VIEW_MAX_AGE = 24 * 60 * 60 * 1000
+// Away longer than this and the app opens on the Gallery instead (any half-typed
+// draft is still kept). Shared with the pre-paint shell in index.html.
+const AWAY_RESET_MS = 15 * 60 * 1000
 function readView() {
   try {
     const v = JSON.parse(localStorage.getItem(VIEW_KEY) || 'null')
-    return v && Date.now() - (v.at || 0) < VIEW_MAX_AGE ? v : null
+    if (!v || Date.now() - (v.at || 0) >= VIEW_MAX_AGE) return null
+    if (Date.now() - lastSeen() >= AWAY_RESET_MS) return v.draft ? { draft: v.draft, at: v.at } : null
+    return v
   } catch { return null }
 }
 function writeView(patch) {
@@ -45,7 +50,34 @@ function writeView(patch) {
     localStorage.setItem(VIEW_KEY, JSON.stringify({ ...v, ...patch, at: Date.now() }))
   } catch { /* storage full or blocked: nothing to restore next time */ }
 }
+// When the app was last on screen. Stamped while it's visible and as it goes to
+// the background, so the gap measured on the next open (or on coming back to a
+// window left running) is time actually away.
+const SEEN_KEY = 'easels-last-seen'
+function lastSeen() {
+  try { return Number(localStorage.getItem(SEEN_KEY)) || 0 } catch { return 0 }
+}
+function markSeen() {
+  if (soloItem) return
+  try { localStorage.setItem(SEEN_KEY, String(Date.now())) } catch { /* ignore */ }
+}
+// Something being typed into right now (don't navigate out from under it)
+function typingNow() {
+  const a = document.activeElement
+  return !!(a && (a.isContentEditable || /^(INPUT|TEXTAREA)$/.test(a.tagName)))
+}
 const startupView = readView()
+if (typeof window !== 'undefined') {
+  markSeen()
+  setInterval(() => { if (document.visibilityState === 'visible') markSeen() }, 30000)
+  window.addEventListener('pagehide', markSeen)
+  // Coming back to the front: the app's own listener (in AppInner) checks the
+  // gap first, then this stamps it
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') markSeen()
+    else setTimeout(markSeen, 0)
+  })
+}
 import AddCanvasRow from './components/AddCanvasRow.jsx'
 import { NoteDetailPage } from './components/NoteCard.jsx'
 import { createPortal } from 'react-dom'
@@ -647,6 +679,30 @@ function AppInner() {
   // ---- Where you were (see readView / writeView) ----
   // The page you're on
   useEffect(() => { writeView({ tab: activeTab }) }, [activeTab])
+  // Back after 15+ minutes away (a window that was left running rather than
+  // reopened): land on the Gallery, as a fresh open would
+  useEffect(() => {
+    if (soloItem) return
+    const onVisible = () => {
+      if (document.visibilityState !== 'visible') return
+      if (Date.now() - lastSeen() < AWAY_RESET_MS) return
+      if (typingNow() || inFlight() > 0) return
+      // Unwind any open page (one opened from another closes back to it)
+      for (let i = 0; i < 4; i++) setOpenDetail(prev => (prev?.central && pinnedRef.current) ? prev : null)
+      setSearchOpen(false)
+      setSettingsOpen(false)
+      setPageMenuOpen(false)
+      setHeaderOpacity(1)
+      setHeaderTranslate(0)
+      setActiveTab('star')
+      requestAnimationFrame(() => {
+        const page = document.querySelector('.page.active:not(.page-exiting)')
+        if (page) page.scrollTop = 0
+      })
+    }
+    document.addEventListener('visibilitychange', onVisible)
+    return () => document.removeEventListener('visibilitychange', onVisible)
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
   // The open list item / note / link page: put back once on start (if the item
   // is still there), then kept up to date
   const viewRestoredRef = useRef(false)
@@ -3274,17 +3330,6 @@ function AppInner() {
           </svg>
         </div>
 
-        {/* First load with nothing cached yet: a spinner in the middle while the
-            content arrives. The header, control bar and Add item are already up
-            and usable around it. */}
-        {loading && categories.length === 0 && (
-          <div className="app-loading" aria-label="Loading">
-            <svg viewBox="0 0 24 24" fill="none">
-              <circle cx="12" cy="12" r="9" stroke="var(--accent-base)" strokeOpacity="0.25" strokeWidth="2"/>
-              <path d="M21 12a9 9 0 0 0-9-9" stroke="var(--accent-base)" strokeWidth="2" strokeLinecap="round"/>
-            </svg>
-          </div>
-        )}
 
         {/* Persistent date header — shown in the left sidebar on desktop only */}
         <div className="sidebar-date">

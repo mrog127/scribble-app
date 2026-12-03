@@ -1,4 +1,5 @@
 import { useRef, useEffect, useState, useCallback, useLayoutEffect } from 'react'
+import LoadingSkeleton from './LoadingSkeleton.jsx'
 import { lockRowDrag, unlockRowDrag } from '../rowDragLock.js'
 import { createPortal } from 'react-dom'
 import TodoCard from './TodoCard.jsx'
@@ -1050,7 +1051,7 @@ export default function ActivePage({
     else go()
   }, [toggleGalleryExpanded])
 
-  const { categories, inbox, toggleProjectTodo, deleteProjectTodo, deleteProjectNote, deleteProjectLink, toggleProjectTodoActivated, toggleProjectNoteActivated, toggleProjectLinkActivated, reorderPinnedProjects } = useAppContext()
+  const { categories, inbox, toggleProjectTodo, deleteProjectTodo, deleteProjectNote, deleteProjectLink, toggleProjectTodoActivated, toggleProjectNoteActivated, toggleProjectLinkActivated, reorderPinnedProjects, loading } = useAppContext()
   const inboxCount = inbox ? inbox.todos.length + inbox.notes.length + inbox.links.length : 0
 
   // Fade a drop shadow in behind the cards over the first 56px of scrolling (0% → 4%)
@@ -1259,7 +1260,10 @@ export default function ActivePage({
         </div>
       </div>
 
-      {!hasContent && (
+      {/* First open with nothing cached yet: empty canvases while it loads */}
+      {loading && categories.length === 0 && <div className="cards-area"><LoadingSkeleton /></div>}
+
+      {!hasContent && !(loading && categories.length === 0) && (
         <div className="empty-state" id="emptyState">
           <p>Scribble something down to get started!</p>
         </div>

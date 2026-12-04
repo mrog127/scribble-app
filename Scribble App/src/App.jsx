@@ -1,3 +1,4 @@
+import { markLoad } from './loadReport.js'   // TEMPORARY diagnostics
 import { useState, useEffect, useLayoutEffect, useRef, useCallback, useMemo } from 'react'
 import { isRowDragging } from './rowDragLock.js'
 import { flushSync } from 'react-dom'
@@ -679,6 +680,7 @@ function AppInner() {
   // ---- Where you were (see readView / writeView) ----
   // The page you're on
   useEffect(() => { writeView({ tab: activeTab }) }, [activeTab])
+  useEffect(() => { markLoad('appShown') }, [])   // TEMPORARY diagnostics
   // Back after 15+ minutes away (a window that was left running rather than
   // reopened): land on the Gallery, as a fresh open would
   useEffect(() => {

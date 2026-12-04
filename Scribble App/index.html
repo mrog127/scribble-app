@@ -44,24 +44,30 @@
           if (/[?&]solo=/.test(location.search)) return
           var now = Date.now()
           var seen = Number(localStorage.getItem('easels-last-seen')) || 0
+          window.__awayMin = Math.round((now - seen) / 60000)
+          window.__shellStatus = 'none saved'
           var view = JSON.parse(localStorage.getItem('easels-view') || 'null')
           var tab = 'star'
           if (view && view.tab && now - (view.at || 0) < 864e5 && now - seen < 15 * 60 * 1000) tab = view.tab
           var all = JSON.parse(localStorage.getItem('easels-shell') || 'null')
           if (!all) return
+          window.__shellStatus = 'none for ' + (tab === 'star' ? 'Gallery' : 'this Easel')
           var shell = tab === 'star' ? all.star : (all.easel && all.easel.tab === tab ? all.easel : null)
           if (!shell || !shell.html) return
+          window.__shellStatus = 'theme differs'
           if (shell.theme !== (document.documentElement.dataset.theme || '')) return
+          window.__shellStatus = 'width differs'
           if (shell.wide !== (window.innerWidth >= 1000)) return
           var root = document.getElementById('root')
           root.innerHTML = shell.html
+          window.__shellStatus = 'painted ' + (tab === 'star' ? 'Gallery' : 'Easel')
           // The Gallery's date heading: today's, not the day the copy was made
           var d = new Date()
           var day = d.toLocaleDateString('en-US', { weekday: 'long' }) + ','
           var md = d.toLocaleDateString('en-US', { month: 'long', day: 'numeric' })
           root.querySelectorAll('.active-day-name').forEach(function (el) { el.textContent = day })
           root.querySelectorAll('.active-month-date').forEach(function (el) { el.textContent = md })
-        } catch (e) {}
+        } catch (e) { window.__shellStatus = 'error: ' + e.message }
       })()
     </script>
     <script type="module" src="/src/main.jsx"></script>

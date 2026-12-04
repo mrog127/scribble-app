@@ -1,3 +1,4 @@
+import { buildLoadReport } from '../loadReport.js'   // TEMPORARY diagnostics
 import { useState, useRef, useCallback, useLayoutEffect, useEffect } from 'react'
 import { EaselNameIcon, EaselBadge, easelIconKey } from '../easelIcons.jsx'
 import IconPickerCard from './IconPickerCard.jsx'
@@ -981,8 +982,47 @@ export default function MenuPage({ pageAnimClass = '', isExiting = false, onSele
           >
             Log out
           </button>
+          <LoadReportButton />
         </div>
       </div>
     </div>
+  )
+}
+
+// TEMPORARY diagnostics (see loadReport.js): copies a report of the last few
+// opens. The report is built when Settings opens, so the tap itself copies
+// straight away (iPhone only allows copying during the tap).
+function LoadReportButton() {
+  const [text, setText] = useState(null)
+  const [copied, setCopied] = useState(false)
+  useEffect(() => { buildLoadReport().then(setText).catch(() => setText('report failed')) }, [])
+  const copy = () => {
+    if (!text) return
+    const done = () => { setCopied(true); setTimeout(() => setCopied(false), 2000) }
+    try {
+      navigator.clipboard.writeText(text).then(done, () => fallback())
+    } catch { fallback() }
+    function fallback() {
+      const ta = document.createElement('textarea')
+      ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0'
+      document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, text.length)
+      try { document.execCommand('copy'); done() } catch { /* ignore */ }
+      ta.remove()
+    }
+  }
+  return (
+    <button
+      onClick={copy}
+      disabled={!text}
+      style={{
+        height: 48, borderRadius: 8, background: 'none',
+        border: '1.5px solid #C2C1BF', cursor: 'pointer',
+        textAlign: 'left', padding: '0 16px',
+        fontFamily: "'Open Sans', system-ui, sans-serif",
+        fontSize: 16, fontWeight: 500, color: '#959493',
+      }}
+    >
+      {copied ? 'Copied — paste it to Claude' : text ? 'Copy load report' : 'Preparing load report…'}
+    </button>
   )
 }

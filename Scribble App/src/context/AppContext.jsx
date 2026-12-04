@@ -1,3 +1,4 @@
+import { markLoad } from '../loadReport.js'   // TEMPORARY diagnostics
 import { createContext, useContext, useState, useEffect, useRef, useCallback, useMemo } from 'react'
 import { announceNoteIdSwap } from '../noteIdSwap.js'
 import { supabase, functionsUrl, functionsKey } from '../supabaseClient'
@@ -76,6 +77,7 @@ export function AppProvider({ children }) {
   const [activeTodos, setActiveTodos] = useState(() => initialSnap?.activeTodos || [])
   const [activeNotes, setActiveNotes] = useState(() => initialSnap?.activeNotes || [])
   const [loading, setLoading] = useState(() => !initialSnap)
+  if (initialSnap) markLoad('canvasesFromPhone')   // TEMPORARY diagnostics
   // Single source of truth for which detail page is open, so only one row is
   // highlighted at a time across all cards. Shape: { type, id } | null
   const [openDetail, setOpenDetailRaw] = useState(null)
@@ -347,6 +349,7 @@ export function AppProvider({ children }) {
       reloadAgainRef.current = setTimeout(() => loadAll(), 1500)
     }
     freshLoadedRef.current = true
+    markLoad('dataLoaded')   // TEMPORARY diagnostics
     setLoading(false)
 
     // Midnight reset: once per calendar day, deactivate any todos that are

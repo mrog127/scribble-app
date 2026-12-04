@@ -14,6 +14,7 @@ import { installPushSync } from './push.js'
 import { installTheme } from './themes.js'
 import { installRowFlashPill } from './rowFlashPill.js'
 import { installShellSnapshot } from './shellSnapshot.js'
+import { installLoadReport, noteReload } from './loadReport.js'   // TEMPORARY diagnostics
 
 // Paint in the saved theme before the first render
 installTheme()
@@ -26,6 +27,7 @@ installOutbox()
 installPushSync()
 // Keep a copy of the app's frame for index.html to paint on the next open
 installShellSnapshot()
+installLoadReport()
 
 // The app shell is cached by a service worker, so it opens (and starts) with no
 // network. Registration is deliberately after load — it must never delay paint.
@@ -49,11 +51,11 @@ if ('serviceWorker' in navigator) {
     return !!(a && (a.isContentEditable || /^(INPUT|TEXTAREA)$/.test(a.tagName)))
   }
   const quiet = () => !typing() && inFlight() === 0
-  const reloadIfQuiet = () => { if (updatePending && quiet()) location.reload() }
+  const reloadIfQuiet = () => { if (updatePending && quiet()) { noteReload('update, at a quiet moment'); location.reload() } }
   const markUpdated = () => {
     if (updatePending) return
     updatePending = true
-    if ((Date.now() - loadedAt < 10000 || document.visibilityState === 'hidden') && quiet()) location.reload()
+    if ((Date.now() - loadedAt < 10000 || document.visibilityState === 'hidden') && quiet()) { noteReload('update, just after opening'); location.reload() }
   }
   navigator.serviceWorker.addEventListener('message', (e) => {
     if (e.data?.type === 'app-updated') markUpdated()

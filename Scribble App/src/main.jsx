@@ -41,21 +41,24 @@ if ('serviceWorker' in navigator) {
   //  2. The app has simply been left open (a dock app can run for days without
   //     ever reloading), so it checks the live page itself whenever it comes
   //     back to the front, and every 15 minutes.
-  // It reloads straight away if it has only just opened, otherwise at a quiet
-  // moment — while the window is in the background, or the moment it's
-  // switched away from — never mid-typing or with a save still in flight.
-  const loadedAt = Date.now()
+  // It never reloads in front of you: the switch happens while the app is in
+  // the background (on a phone, the moment you leave it; on a computer, also
+  // when you switch to another window), never mid-typing or with a save still
+  // in flight. The next time you look, it's already on the new version.
+  // (It used to reload straight away if it had only just opened, and on a
+  // window 'blur' — which iPhone also fires while the app is in use — both of
+  // which showed up as a reload while being used.)
   let updatePending = false
   const typing = () => {
     const a = document.activeElement
     return !!(a && (a.isContentEditable || /^(INPUT|TEXTAREA)$/.test(a.tagName)))
   }
   const quiet = () => !typing() && inFlight() === 0
-  const reloadIfQuiet = () => { if (updatePending && quiet()) { noteReload('update, at a quiet moment'); location.reload() } }
+  const reloadIfQuiet = () => { if (updatePending && quiet() && (document.visibilityState === 'hidden' || desktopBlurred)) { noteReload('update, while away'); location.reload() } }
   const markUpdated = () => {
     if (updatePending) return
     updatePending = true
-    if ((Date.now() - loadedAt < 10000 || document.visibilityState === 'hidden') && quiet()) { noteReload('update, just after opening'); location.reload() }
+    if (document.visibilityState === 'hidden' && quiet()) { noteReload('update, while in the background'); location.reload() }
   }
   navigator.serviceWorker.addEventListener('message', (e) => {
     if (e.data?.type === 'app-updated') markUpdated()
@@ -93,7 +96,13 @@ if ('serviceWorker' in navigator) {
     else checkForUpdate()
   })
   window.addEventListener('focus', checkForUpdate)
-  window.addEventListener('blur', reloadIfQuiet)
+  // Computer only: switching to another window counts as away. On a phone
+  // 'blur' also fires while the app is on screen, so it's ignored there.
+  let desktopBlurred = false
+  if (!matchMedia('(pointer: coarse)').matches) {
+    window.addEventListener('blur', () => { desktopBlurred = true; reloadIfQuiet() })
+    window.addEventListener('focus', () => { desktopBlurred = false })
+  }
   setInterval(checkForUpdate, 15 * 60 * 1000)
 }
 

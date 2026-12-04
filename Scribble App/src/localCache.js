@@ -34,8 +34,14 @@ export function readCacheSync(key) {
   } catch { return null }
 }
 function writeCacheSync(key, value) {
-  try { localStorage.setItem(LS_PREFIX + key, JSON.stringify(value)) }
-  catch { try { localStorage.removeItem(LS_PREFIX + key) } catch { /* ignore */ } }
+  const raw = JSON.stringify(value)
+  try { localStorage.setItem(LS_PREFIX + key, raw); return } catch { /* full: make room below */ }
+  // This copy matters more than the pre-paint shell (shellSnapshot.js), which
+  // shares the same small storage: drop the shell and try again
+  try {
+    localStorage.removeItem('easels-shell')
+    localStorage.setItem(LS_PREFIX + key, raw)
+  } catch { try { localStorage.removeItem(LS_PREFIX + key) } catch { /* ignore */ } }
 }
 
 export async function readCache(key) {

@@ -13,6 +13,7 @@
 import { soloItem } from './soloWindow.js'
 
 export const SHELL_KEY = 'easels-shell'
+const MAX_SHELL = 40000   // characters per copy
 
 // Same markup as components/LoadingSkeleton.jsx
 const ROW_WIDTHS = [[78, 64, 86, 52], [70, 82, 58], [88, 60, 74, 66]]
@@ -64,6 +65,13 @@ function snapshot() {
   // Headers as they sit at the top of the page, not mid-scroll
   pageClone.querySelectorAll('.page-header').forEach(h => { h.style.opacity = ''; h.style.transform = '' })
 
+  // Big decorative drawings (the Gallery's background shape is ~80KB of path
+  // data) are left out: the copy shares localStorage with the app's saved
+  // canvases, so it has to stay small. They appear a moment later with the app.
+  clone.querySelectorAll('svg').forEach(svg => {
+    if (svg.innerHTML.length > 3000) svg.innerHTML = ''
+  })
+
   clone.className = 'phone'
   clone.querySelectorAll('*').forEach(el => {
     TRANSIENT.forEach(t => el.classList.contains(t) && el.classList.remove(t))
@@ -86,6 +94,9 @@ export function saveShell() {
   try {
     const s = snapshot()
     if (!s) return
+    // Never let this crowd out the app's saved canvases: skip it if it's
+    // unexpectedly large
+    if (s.html.length > MAX_SHELL) return
     const all = JSON.parse(localStorage.getItem(SHELL_KEY) || 'null') || {}
     all[s.tab === 'star' ? 'star' : 'easel'] = s
     localStorage.setItem(SHELL_KEY, JSON.stringify(all))

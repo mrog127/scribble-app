@@ -14,7 +14,7 @@ import { installPushSync } from './push.js'
 import { installTheme } from './themes.js'
 import { installRowFlashPill } from './rowFlashPill.js'
 import { installShellSnapshot } from './shellSnapshot.js'
-import { installLoadReport, noteReload } from './loadReport.js'   // TEMPORARY diagnostics
+import { installLoadReport, noteReload, logEvent } from './loadReport.js'   // TEMPORARY diagnostics
 
 // Paint in the saved theme before the first render
 installTheme()
@@ -58,6 +58,7 @@ if ('serviceWorker' in navigator) {
   const markUpdated = () => {
     if (updatePending) return
     updatePending = true
+    logEvent('update waiting until the app is in the background')
     if (document.visibilityState === 'hidden' && quiet()) { noteReload('update, while in the background'); location.reload() }
   }
   navigator.serviceWorker.addEventListener('message', (e) => {
@@ -87,6 +88,7 @@ if ('serviceWorker' in navigator) {
         // 'app-updated' once it's ready, so the switch is instant. Without
         // one (first visit, or not supported), just reload.
         const sw = navigator.serviceWorker?.controller
+        logEvent('noticed a new version; downloading it')
         if (sw) { sw.postMessage({ type: 'refresh-shell' }) } else markUpdated()
       }
     } catch { /* offline or blocked: try again later */ }

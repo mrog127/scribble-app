@@ -14,9 +14,23 @@ export function markLoad(name) {
   if (!(name in loadMarks)) loadMarks[name] = Math.round(performance.now())
 }
 
+// A running timeline of app events with clock times, kept across reloads, so a
+// gap before a page even starts loading (which its own timings can't see)
+// still shows up
+const EVENTS_KEY = 'easels-load-events'
+export function logEvent(what) {
+  try {
+    const list = JSON.parse(localStorage.getItem(EVENTS_KEY) || '[]') || []
+    const d = new Date()
+    list.push(`${d.toLocaleTimeString('en-US', { hour12: false })}.${String(d.getMilliseconds()).padStart(3, '0')} ${what}`)
+    localStorage.setItem(EVENTS_KEY, JSON.stringify(list.slice(-40)))
+  } catch { /* ignore */ }
+}
+
 // Called just before the app reloads itself, so the next open can say why
 export function noteReload(reason) {
   try { sessionStorage.setItem(REASON_KEY, reason) } catch { /* ignore */ }
+  logEvent('reload started: ' + reason)
 }
 let reloadReason = null
 try { reloadReason = sessionStorage.getItem(REASON_KEY); sessionStorage.removeItem(REASON_KEY) } catch { /* ignore */ }
@@ -105,6 +119,14 @@ function save(rec) {
 // away) and again once things have settled
 export function installLoadReport() {
   if (typeof window === 'undefined') return
+  const nav = performance.getEntriesByType('navigation')[0]
+  const origin = new Date(performance.timeOrigin)
+  logEvent(`page load began ${origin.toLocaleTimeString('en-US', { hour12: false })}.${String(origin.getMilliseconds()).padStart(3, '0')} (${nav?.type || '?'}), script running now, shell: ${window.__shellStatus || 'none'}`)
+  document.addEventListener('visibilitychange', () => logEvent('app ' + (document.visibilityState === 'visible' ? 'came to the front' : 'went to the background')))
+  window.addEventListener('pageshow', (e) => { if (e.persisted) logEvent('page restored from memory') })
+  window.addEventListener('pagehide', () => logEvent('page closing'))
+  window.addEventListener('load', () => logEvent('page fully loaded'))
+  navigator.serviceWorker?.addEventListener('message', (e) => { if (e.data?.type === 'app-updated') logEvent('new version downloaded and ready') })
   window.addEventListener('load', () => {
     setTimeout(() => snapshot().then(save), 1500)
     setTimeout(() => snapshot().then(save), 12000)
@@ -116,5 +138,7 @@ export async function buildLoadReport() {
   const now = await snapshot()
   let log = []
   try { log = JSON.parse(localStorage.getItem(LOG_KEY) || '[]') || [] } catch { /* ignore */ }
-  return 'Easels load report\n' + JSON.stringify({ now, previousOpens: log.filter(r => r.id !== now.id) }, null, 1)
+  let events = []
+  try { events = JSON.parse(localStorage.getItem(EVENTS_KEY) || '[]') || [] } catch { /* ignore */ }
+  return 'Easels load report\n' + JSON.stringify({ timeline: events, now, previousOpens: log.filter(r => r.id !== now.id) }, null, 1)
 }

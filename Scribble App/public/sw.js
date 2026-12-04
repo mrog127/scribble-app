@@ -25,6 +25,39 @@ self.addEventListener('activate', (event) => {
   })())
 })
 
+// A new deploy: fetch the live page and, if it's a different build, download
+// that build's script and styles into the cache BEFORE making it the page that
+// opens — then tell the open pages, which switch over (see main.jsx). Switching
+// is then instant; before, the page reloaded first and downloaded ~2MB after,
+// which on a phone signal meant several seconds of waiting. If any download
+// fails, nothing is swapped and the next open tries again.
+async function refreshShell(targets) {
+  const fresh = await fetch('/index.html', { cache: 'no-store' })
+  if (!fresh.ok) return
+  const cache = await caches.open(CACHE)
+  const cached = await cache.match('/index.html')
+  const html = await fresh.clone().text()
+  const old = cached ? await cached.text() : null
+  if (old === html) return
+  const assets = [...new Set([...html.matchAll(/(?:src|href)="(\/assets\/[^"]+)"/g)].map(m => m[1]))]
+  await Promise.all(assets.map(async (path) => {
+    if (await cache.match(path)) return
+    const res = await fetch(path)
+    if (!res.ok) throw new Error('asset ' + path)
+    await cache.put(path, res)
+  }))
+  await cache.put('/index.html', fresh)
+  if (old !== null) (await targets()).forEach(c => c.postMessage({ type: 'app-updated' }))
+}
+
+// The page spotted a new deploy itself (it checks when it comes back to the
+// front): get it ready the same way
+self.addEventListener('message', (event) => {
+  if (event.data?.type === 'refresh-shell') {
+    event.waitUntil(refreshShell(() => self.clients.matchAll({ type: 'window' })).catch(() => {}))
+  }
+})
+
 const isShellAsset = (url) =>
   url.origin === self.location.origin &&
   (url.pathname.startsWith('/assets/') ||
@@ -38,37 +71,24 @@ self.addEventListener('fetch', (event) => {
 
   // Page loads: straight from the cache, so the app opens without touching the
   // network at all (waiting on it — even briefly — left a blank screen on every
-  // open with a weak signal). The network copy is fetched alongside and saved
-  // for next time; if it's a newer build, the page is told, and switches to it
-  // at once if it has only just opened (see main.jsx). First visit, or nothing
-  // cached: the network answers as usual.
+  // open with a weak signal). The live page is checked alongside; a new build is
+  // downloaded in the background and only then offered (see refreshShell).
+  // First visit, or nothing cached: the network answers as usual.
   if (request.mode === 'navigate') {
     event.respondWith((async () => {
       const cached = await caches.match('/index.html')
-      const network = fetch(request).then(async (fresh) => {
-        if (fresh.ok) {
-          const cache = await caches.open(CACHE)
-          if (cached) {
-            try {
-              const [a, b] = await Promise.all([cached.clone().text(), fresh.clone().text()])
-              if (a !== b) {
-                const id = event.resultingClientId || event.clientId
-                const client = id && await self.clients.get(id)
-                const targets = client ? [client] : await self.clients.matchAll({ type: 'window' })
-                targets.forEach(c => c.postMessage({ type: 'app-updated' }))
-              }
-            } catch { /* compare failed: the next open picks it up */ }
-          }
-          await cache.put('/index.html', fresh.clone())
-        }
-        return fresh
-      })
       if (cached) {
-        event.waitUntil(network.catch(() => {}))
+        const id = event.resultingClientId || event.clientId
+        event.waitUntil(refreshShell(async () => {
+          const client = id && await self.clients.get(id)
+          return client ? [client] : self.clients.matchAll({ type: 'window' })
+        }).catch(() => {}))
         return cached
       }
       try {
-        return await network
+        const fresh = await fetch(request)
+        if (fresh.ok) await (await caches.open(CACHE)).put('/index.html', fresh.clone())
+        return fresh
       } catch {
         return Response.error()
       }

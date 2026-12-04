@@ -77,7 +77,13 @@ if ('serviceWorker' in navigator) {
       if (!res.ok) return
       const html = await res.text()
       const m = html.match(/<script[^>]+type="module"[^>]+src="([^"]+)"/) || html.match(/<script[^>]+src="([^"]*\/assets\/[^"]+\.js)"/)
-      if (m && new URL(m[1], location.href).pathname !== mine) markUpdated()
+      if (m && new URL(m[1], location.href).pathname !== mine) {
+        // Have the service worker download the new build first; it says
+        // 'app-updated' once it's ready, so the switch is instant. Without
+        // one (first visit, or not supported), just reload.
+        const sw = navigator.serviceWorker?.controller
+        if (sw) { sw.postMessage({ type: 'refresh-shell' }) } else markUpdated()
+      }
     } catch { /* offline or blocked: try again later */ }
   }
   document.addEventListener('visibilitychange', () => {

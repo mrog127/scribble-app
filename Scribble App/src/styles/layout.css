@@ -14312,8 +14312,12 @@ html.solo-window #app .note-detail-page { transition: none !important; }
    buttons do (card edge - 16px) — on Easel pages and the Gallery */
 :root:is([data-theme="dark-dots"], [data-theme="light-dots"]) .category-page .category-header-actions { margin-right: 16px; }
 @media (max-width: 999.98px) {
-  :root:is([data-theme="dark-dots"], [data-theme="light-dots"]) .home-page > .page-header .home-settings-btn { right: 32px; }                 /* 16 + 16 */
-  :root:is([data-theme="dark-dots"], [data-theme="light-dots"]) .home-page > .page-header .home-settings-btn.home-expand-btn { right: 80px; } /* 32 + 40 + 8 */
+  /* Mobile Gallery: the gear's right edge lines up with the cards' right edge */
+  :root:is([data-theme="dark-dots"], [data-theme="light-dots"]) .home-page > .page-header .home-settings-btn { right: 16px; }
+  :root:is([data-theme="dark-dots"], [data-theme="light-dots"]) .home-page > .page-header .home-settings-btn.home-expand-btn { right: 64px; } /* 16 + 40 + 8 */
+  /* Paintbrush's cards run 8px from the edge */
+  :root[data-theme="paintbrush"] .home-page > .page-header .home-settings-btn { right: 8px; }
+  :root[data-theme="paintbrush"] .home-page > .page-header .home-settings-btn.home-expand-btn { right: 52px; } /* 8 + 36 + 8 */
 }
 
 /* TRY (Light Dots): canvas card content-type tabs — the full-width light grey
@@ -14852,3 +14856,7 @@ html.solo-window #app .note-detail-page { transition: none !important; }
   :root[data-theme="dark-dots"] .gallery-desk-head .gallery-title-badge { background: #333333; color: #E6E6E6; }
   :root[data-theme="dark-dots"] .tab-bar.menu-active .icon-tab.tab-pages.selected { background: #292929; }
 }
+
+/* Desktop sidebar: an Easel being dragged to a new place (TabBar.jsx) */
+.tabs-scroll .text-tab.tab-drag-lift { position: relative; z-index: 3; cursor: grabbing; transition: none; }
+.tabs-scroll.tab-dragging { cursor: grabbing; user-select: none; -webkit-user-select: none; }

@@ -2048,7 +2048,8 @@ function AppInner() {
   // Row swipe gestures (pointer drag + trackpad two-finger) were removed in
   // favour of the long-press row action menu — see RowMenu.jsx.
 
-  // Update tab indicator position
+  // Update tab indicator position (and again when the Easels are reordered)
+  const easelOrderKey = categories.map(c => c.id).join(',')
   useEffect(() => {
     const updateIndicator = () => {
       const selected = document.querySelector('.text-tab.selected, .icon-tab.selected')
@@ -2111,7 +2112,7 @@ function AppInner() {
     const onResize = () => { indicatorMounted.current = false; requestAnimationFrame(updateIndicator) }
     window.addEventListener('resize', onResize)
     return () => window.removeEventListener('resize', onResize)
-  }, [activeTab])
+  }, [activeTab, easelOrderKey])
 
   // Desktop nav edges: fade an edge only when there's content beyond it
   useEffect(() => {

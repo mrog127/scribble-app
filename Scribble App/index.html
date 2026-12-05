@@ -9,11 +9,11 @@
          is the larger (short side 560px+). Measured from the visible window
          (not screen.width, which can report the other screen), and only
          re-checked when the width changes — the keyboard changes the height.
-         • Folded, either way up: phone layout, control bar as a rail down the
-           right edge (styles/duo.css)
+         • Folded: the normal phone layout
          • Open: the desktop's two-column layout, by laying the page out
            1000px wide and shrinking it to fit (that layout starts at 1000px).
-           Upright: the control bar along the bottom. Sideways: the rail. -->
+           Sideways: as on a computer, stretched to 40pt from the screen's
+           edges. Upright: the control bar along the bottom (styles/duo.css). -->
     <script>
       (function () {
         if (!/iPhone/.test(navigator.userAgent)) return
@@ -41,8 +41,9 @@
           c.toggle('duo-outer', screenName === 'outer')
           c.toggle('duo-inner', screenName === 'inner')
           c.toggle('duo-landscape', !!screenName && land)
-          c.toggle('duo-rail', screenName === 'outer' || (screenName === 'inner' && land))
           c.toggle('duo-bottom-bar', screenName === 'inner' && !land)
+          // 40pt on the actual screen, in the page's (scaled-down) pixels
+          document.documentElement.style.setProperty('--duo-edge', (screenName === 'inner' ? 40 * 1000 / w : 40).toFixed(1) + 'px')
           window.__duo = (screenName ? screenName + (land ? ' landscape' : ' portrait') : 'not a Duo') + ', window ' + Math.round(w) + 'x' + Math.round(h)
             + ', screen ' + screen.width + 'x' + screen.height + ', layout ' + window.innerWidth + 'x' + window.innerHeight
           ;(window.__duoLog = window.__duoLog || []).push(new Date().toLocaleTimeString('en-US', { hour12: false }) + ' ' + window.__duo)

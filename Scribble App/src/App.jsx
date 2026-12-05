@@ -62,6 +62,9 @@ function markSeen() {
   if (soloItem) return
   try { localStorage.setItem(SEEN_KEY, String(Date.now())) } catch { /* ignore */ }
 }
+// The open iPhone Duo screen, which runs the desktop layout (see index.html)
+const duoOpen = () => document.documentElement.classList.contains('duo-inner')
+
 // Something being typed into right now (don't navigate out from under it)
 function typingNow() {
   const a = document.activeElement
@@ -3628,7 +3631,9 @@ function AppInner() {
                 style={pulseVars}
                 aria-label={activeTab === 'star' ? 'Projects' : 'Gallery'}
                 onMouseDown={e => e.preventDefault()}
-                onPointerDown={() => { if (!pageMenuOpen) startPageMenuPress() }}
+                // Open iPhone Duo (desktop layout): the sidebar lists the
+                // Easels, so the button only ever goes to the Gallery
+                onPointerDown={() => { if (!pageMenuOpen && !duoOpen()) startPageMenuPress() }}
                 onPointerUp={cancelPageMenuPress}
                 onPointerLeave={cancelPageMenuPress}
                 onPointerCancel={cancelPageMenuPress}
@@ -3643,7 +3648,7 @@ function AppInner() {
                   if (pageMenuOpen) { setPageMenuOpen(false); closeAddEasel(); return }
                   // On the gallery page a tap opens the project list; on a project
                   // page it returns to the gallery (long-press opens the list).
-                  if (activeTab === 'star') setPageMenuOpen(true)
+                  if (activeTab === 'star') { if (!duoOpen()) setPageMenuOpen(true) }
                   // Back to the gallery as a swipe would go, the gallery
                   // sliding in from the left
                   else if (!slideToTabRef.current?.('star', 'prev')) handleTabChange('star')

@@ -3,43 +3,48 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" id="viewport-meta" />
-    <!-- iPhone Duo (foldable). Safari doesn't name the model, but its two
-         screens are sizes no other iPhone uses: 466×678 folded, 626×890 open.
-         Folded (either way up) and open in landscape: the control bar becomes
-         a rail on the right edge (styles/duo.css). Open in landscape: the page
-         is laid out 1000px wide and shrunk to fit, so the desktop's two-column
-         layout (which starts at 1000px) runs there. Open in portrait: the
-         normal phone layout. Re-checked on every resize, since folding and
-         unfolding switches screens without reloading. -->
+    <!-- iPhone Duo (foldable). Safari doesn't name the model, so it's told
+         apart by shape: both its screens are far squarer than any other
+         iPhone's (about 1:1.45 either way up, against 1:2.2). The open screen
+         is the larger (short side 560px+). Measured from the visible window
+         (not screen.width, which can report the other screen), and only
+         re-checked when the width changes — the keyboard changes the height.
+         • Folded, either way up: phone layout, control bar as a rail down the
+           right edge (styles/duo.css)
+         • Open: the desktop's two-column layout, by laying the page out
+           1000px wide and shrinking it to fit (that layout starts at 1000px).
+           Upright: the control bar along the bottom. Sideways: the rail. -->
     <script>
       (function () {
         if (!/iPhone/.test(navigator.userAgent)) return
-        var near = function (a, b) { return Math.abs(a - b) <= 3 }
         var meta = document.getElementById('viewport-meta')
-        var base = 'initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content'
-        var last = ''
+        var base = 'viewport-fit=cover, interactive-widget=resizes-content'
+        var lastW = 0
         function apply() {
-          var a = Math.min(screen.width, screen.height), b = Math.max(screen.width, screen.height)
-          var screenName = near(a, 466) && near(b, 678) ? 'outer' : near(a, 626) && near(b, 890) ? 'inner' : null
-          var land = window.screen.orientation && screen.orientation.type
-            ? screen.orientation.type.indexOf('landscape') === 0
-            : window.innerWidth > window.innerHeight
-          var state = screenName ? screenName + (land ? '-landscape' : '-portrait') : ''
-          if (state === last) return
-          last = state
+          var vv = window.visualViewport
+          // Size on screen in points, whatever width the page is laid out at
+          var w = vv ? vv.width * vv.scale : window.innerWidth
+          var h = vv ? vv.height * vv.scale : window.innerHeight
+          if (Math.abs(w - lastW) < 2) return
+          lastW = w
+          var long = Math.max(w, h), short = Math.min(w, h)
+          var screenName = long / short < 1.7 ? (short >= 560 ? 'inner' : 'outer') : null
+          var land = w > h
           var c = document.documentElement.classList
           c.toggle('duo', !!screenName)
           c.toggle('duo-outer', screenName === 'outer')
           c.toggle('duo-inner', screenName === 'inner')
           c.toggle('duo-landscape', !!screenName && land)
-          // The right-edge control rail: folded, or open in landscape
           c.toggle('duo-rail', screenName === 'outer' || (screenName === 'inner' && land))
-          meta.setAttribute('content', screenName === 'inner' && land
-            ? 'width=1000, ' + base.replace('initial-scale=1.0', 'initial-scale=' + (Math.max(screen.width, screen.height) / 1000).toFixed(3))
-            : 'width=device-width, ' + base)
+          c.toggle('duo-bottom-bar', screenName === 'inner' && !land)
+          window.__duo = screenName ? screenName + (land ? ' landscape' : ' portrait') + ' ' + Math.round(w) + 'x' + Math.round(h) : 'no'
+          meta.setAttribute('content', screenName === 'inner'
+            ? 'width=1000, initial-scale=' + (w / 1000).toFixed(3) + ', ' + base
+            : 'width=device-width, initial-scale=1.0, ' + base)
         }
         apply()
         window.addEventListener('resize', apply)
+        if (window.visualViewport) window.visualViewport.addEventListener('resize', apply)
         window.addEventListener('orientationchange', function () { setTimeout(apply, 50) })
       })()
     </script>

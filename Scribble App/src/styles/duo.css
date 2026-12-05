@@ -102,3 +102,15 @@ html.duo-rail .footer:not(.keyboard-open):not(.search-open):not(.easel-open) .mb
 
 /* Room for the rail: content stops short of it */
 html.duo-outer.duo-rail #app .page .cards-area { padding-right: calc(var(--duo-rail-w) + 16px) !important; }
+
+/* Keep the page clear of the camera / Dynamic Island and any system controls
+   at the sides (turned sideways, the island sits at the left or right edge).
+   iOS reports those as safe-area insets; they're 0 where there's nothing.
+   Folded screen only: open in landscape, the desktop layout's own wide side
+   margins already keep clear (and its left padding makes room for the
+   sidebar, so it mustn't be overridden). */
+html.duo-outer #app .page {
+  box-sizing: border-box;
+  padding-left: env(safe-area-inset-left, 0px);
+  padding-right: env(safe-area-inset-right, 0px);
+}

@@ -12,18 +12,19 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 :root { --duo-rail-gap: 10px; }
 
 /* ---- Open sideways: the desktop layout stretched edge to edge ----
-   The sidebar starts, and the cards end, 40pt from the screen's edges
-   (--duo-edge is 40pt in the page's scaled-down pixels; index.html). */
+   The sidebar's contents start 40pt from the screen's left edge and the
+   cards end 16pt from its right (--duo-edge is 40pt in the page's
+   scaled-down pixels; index.html). */
 /* The sidebar pads its contents 28px in, so it starts that much nearer the
    edge for the Gallery highlight, the Add item buttons and the date to sit
    40pt from it */
 html.duo-inner.duo-landscape #app.phone { --gutter: calc(var(--duo-edge) - 28px) !important; }
 html.duo-inner.duo-landscape #app .page .cards-area {
   max-width: none !important;
-  margin-right: var(--duo-edge) !important;
+  margin-right: calc(var(--duo-edge) * 0.4) !important;   /* 16pt */
   padding-right: 0 !important;
 }
-html.duo-inner.duo-landscape #app .page :is(.gallery-desk-head, .page-header) { padding-right: var(--duo-edge) !important; }
+html.duo-inner.duo-landscape #app .page :is(.gallery-desk-head, .page-header) { padding-right: calc(var(--duo-edge) * 0.4) !important; }
 
 /* ---- Both resting forms ---- */
 html.duo-bottom-bar .footer:not(.keyboard-open):not(.search-open):not(.easel-open) .add-row {

@@ -18,7 +18,10 @@ html.duo-rail .footer:not(.keyboard-open):not(.search-open):not(.easel-open) .ad
   position: fixed !important;
   left: auto !important;
   top: auto !important;
-  right: calc(env(safe-area-inset-right) + 8px) !important;
+  /* Centred in the column iOS keeps down the right edge of the folded screen
+     (Dynamic Island, clock, Wi-Fi) — iOS reports it as the right safe area.
+     With no such column, 8px in from the edge. */
+  right: max(8px, calc((env(safe-area-inset-right, 0px) - var(--duo-rail-w)) / 2)) !important;
   bottom: calc(env(safe-area-inset-bottom) + 16px) !important;
   flex-direction: column-reverse !important;
   align-items: center !important;
@@ -101,7 +104,9 @@ html.duo-rail .footer:not(.keyboard-open):not(.search-open):not(.easel-open) .ad
 html.duo-rail .footer:not(.keyboard-open):not(.search-open):not(.easel-open) .mbar-placeholder-label { display: none !important; }
 
 /* Room for the rail: content stops short of it */
-html.duo-outer.duo-rail #app .page .cards-area { padding-right: calc(var(--duo-rail-w) + 16px) !important; }
+/* When the rail sits in iOS's own column (the page already keeps clear of
+   that), the cards need no extra room; with no column, they stop short of it */
+html.duo-outer.duo-rail #app .page .cards-area { padding-right: max(16px, calc(var(--duo-rail-w) + 16px - env(safe-area-inset-right, 0px))) !important; }
 
 /* Keep the page clear of the camera / Dynamic Island and any system controls
    at the sides (turned sideways, the island sits at the left or right edge).

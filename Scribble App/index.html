@@ -28,7 +28,13 @@
           if (Math.abs(w - lastW) < 2) return
           lastW = w
           var long = Math.max(w, h), short = Math.min(w, h)
-          var screenName = long / short < 1.7 ? (short >= 560 ? 'inner' : 'outer') : null
+          // Other iPhones run about 1:2.2. Folded, iOS keeps a column for the
+          // camera and clock outside the app's window, leaving it about
+          // 378×678 (1:1.8); open it's about 626×890. Open is the one whose
+          // long side is 800+.
+          // (The iPhone SE is nearly the same shape as the folded Duo, but a
+          // 2x screen; the Duo's are 3x.)
+          var screenName = long / short < 1.95 && window.devicePixelRatio >= 3 ? (long >= 800 ? 'inner' : 'outer') : null
           var land = w > h
           var c = document.documentElement.classList
           c.toggle('duo', !!screenName)
@@ -37,7 +43,9 @@
           c.toggle('duo-landscape', !!screenName && land)
           c.toggle('duo-rail', screenName === 'outer' || (screenName === 'inner' && land))
           c.toggle('duo-bottom-bar', screenName === 'inner' && !land)
-          window.__duo = screenName ? screenName + (land ? ' landscape' : ' portrait') + ' ' + Math.round(w) + 'x' + Math.round(h) : 'no'
+          window.__duo = (screenName ? screenName + (land ? ' landscape' : ' portrait') : 'not a Duo') + ', window ' + Math.round(w) + 'x' + Math.round(h)
+            + ', screen ' + screen.width + 'x' + screen.height + ', layout ' + window.innerWidth + 'x' + window.innerHeight
+          ;(window.__duoLog = window.__duoLog || []).push(new Date().toLocaleTimeString('en-US', { hour12: false }) + ' ' + window.__duo)
           meta.setAttribute('content', screenName === 'inner'
             ? 'width=1000, initial-scale=' + (w / 1000).toFixed(3) + ', ' + base
             : 'width=device-width, initial-scale=1.0, ' + base)

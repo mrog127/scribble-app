@@ -104,7 +104,23 @@ async function snapshot() {
     localStorage: `${Math.round(lsChars / 1000)}k chars`,
     bigKeys,
     storage,
+    duo: window.__duo || 'no check (not an iPhone)',
+    duoChecks: window.__duoLog || [],
+    safeArea: safeAreaInsets(),
   }
+}
+
+// The safe-area insets iOS reports, read through a probe element
+function safeAreaInsets() {
+  try {
+    const el = document.createElement('div')
+    el.style.cssText = 'position:fixed;visibility:hidden;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)'
+    document.body.appendChild(el)
+    const cs = getComputedStyle(el)
+    const out = `top ${cs.paddingTop}, right ${cs.paddingRight}, bottom ${cs.paddingBottom}, left ${cs.paddingLeft}`
+    el.remove()
+    return out
+  } catch { return '?' }
 }
 
 function save(rec) {

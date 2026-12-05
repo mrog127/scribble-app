@@ -1,15 +1,10 @@
 /* ---- iPhone Duo ----
    index.html marks the screen on <html>: .duo-outer (folded), .duo-inner
-   (open, which runs the desktop layout), .duo-landscape, and .duo-bottom-bar
-   (open and upright: the control bar rests as a row along the bottom —
-   the Add item buttons and Search; Gallery is in the sidebar). Opening Add
-   item or Search hands the bar back to its place in the sidebar, where
-   there's room to type. Folded runs the normal phone layout. */
+   (open) and .duo-landscape. Open sideways runs the desktop layout; folded
+   and open upright run the normal phone layout. */
 
 /* iOS enlarges text on its own in some orientations; keep the sizes as set */
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
-
-:root { --duo-rail-gap: 10px; }
 
 /* ---- Open sideways: the desktop layout stretched edge to edge ----
    The sidebar's contents start 40pt from the screen's left edge and the
@@ -25,87 +20,3 @@ html.duo-inner.duo-landscape #app .page .cards-area {
   padding-right: 0 !important;
 }
 html.duo-inner.duo-landscape #app .page :is(.gallery-desk-head, .page-header) { padding-right: calc(var(--duo-edge) * 0.4) !important; }
-
-/* ---- Both resting forms ---- */
-html.duo-bottom-bar .footer:not(.keyboard-open):not(.search-open):not(.easel-open) .add-row {
-  position: fixed !important;
-  left: auto !important;
-  top: auto !important;
-  align-items: center !important;
-  justify-content: flex-start !important;
-  gap: var(--duo-rail-gap) !important;
-  margin: 0 !important;
-  padding: 0 !important;
-  transform: none !important;
-  z-index: 30;
-}
-/* Parts that only matter once something is open */
-html.duo-bottom-bar .footer:not(.keyboard-open):not(.search-open):not(.easel-open) :is(.add-link-url-wrap, .send-btn, .add-head) {
-  display: none !important;
-}
-/* The text boxes are hidden but kept focusable: tapping a button focuses one,
-   which is what opens Add item / Search (and hands the bar back) */
-html.duo-bottom-bar .footer:not(.keyboard-open):not(.search-open):not(.easel-open) :is(.mbar-easel-wrap, .search-stack, .add-title-input) {
-  position: absolute !important;
-  inset: auto !important;
-  right: 0 !important;
-  bottom: 0 !important;
-  width: 1px !important;
-  height: 1px !important;
-  min-width: 0 !important;
-  opacity: 0 !important;
-  pointer-events: none !important;
-  overflow: hidden !important;
-}
-/* Search button (the sidebar has Gallery, so no Gallery button) */
-html.duo-bottom-bar .footer:not(.keyboard-open):not(.search-open):not(.easel-open) .mbar-search {
-  display: flex !important;
-  position: relative !important;
-  inset: auto !important;
-  margin: 0 !important;
-  transform: none !important;
-  flex: none !important;
-}
-html.duo-bottom-bar .footer:not(.keyboard-open):not(.search-open):not(.easel-open) .mbar-gallery-wrap { display: none !important; }
-html.duo-bottom-bar .footer:not(.keyboard-open):not(.search-open):not(.easel-open) .add-stack {
-  position: relative !important;
-  inset: auto !important;
-  flex: none !important;
-  min-width: 0 !important;
-  margin: 0 !important;
-  transform: none !important;
-}
-html.duo-bottom-bar .footer:not(.keyboard-open):not(.search-open):not(.easel-open) .add-stack .mbar-placeholder {
-  position: relative !important;
-  inset: auto !important;
-  display: flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  gap: 0 !important;
-  border-radius: 24px !important;
-  transform: none !important;
-}
-html.duo-bottom-bar .footer:not(.keyboard-open):not(.search-open):not(.easel-open) .mbar-placeholder-label { display: none !important; }
-
-/* ---- Bottom bar: a row along the bottom ---- */
-html.duo-bottom-bar .footer:not(.keyboard-open):not(.search-open):not(.easel-open) .add-row {
-  right: 0 !important;
-  left: 0 !important;
-  bottom: calc(env(safe-area-inset-bottom) + 20px) !important;
-  flex-direction: row !important;
-  justify-content: center !important;
-  width: auto !important;
-  pointer-events: none;
-}
-html.duo-bottom-bar .footer:not(.keyboard-open):not(.search-open):not(.easel-open) .add-row > * { pointer-events: auto; }
-html.duo-bottom-bar .footer:not(.keyboard-open):not(.search-open):not(.easel-open) .add-stack { width: 300px !important; height: 48px !important; }
-html.duo-bottom-bar .footer:not(.keyboard-open):not(.search-open):not(.easel-open) .add-stack .mbar-placeholder {
-  flex-direction: row !important;
-  width: 100% !important;
-  height: 48px !important;
-  padding: 0 4px !important;
-}
-html.duo-bottom-bar .footer:not(.keyboard-open):not(.search-open):not(.easel-open) .mbar-type-pick { flex: 1 1 0 !important; height: 40px !important; }
-/* Room under the last card for the bar */
-html.duo-bottom-bar #app .page .cards-area { padding-bottom: 110px !important; }
-

@@ -4,6 +4,7 @@ import App from './App.jsx'
 import './styles/layout.css'
 import './styles/cards.css'
 import './styles/skeleton.css'
+import './styles/duo.css'
 // Mirrors the desktop hover styles onto .is-pressed for touch — must come last
 // so it can override the hover rules it was generated from.
 import './styles/touch-press.css'

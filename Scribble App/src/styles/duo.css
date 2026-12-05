@@ -1,0 +1,104 @@
+/* ---- iPhone Duo ----
+   index.html marks the screen on <html>: .duo-outer (folded), .duo-inner
+   (open), .duo-landscape, and .duo-rail where the control bar becomes a rail
+   down the right edge — folded, and open in landscape — matching where the
+   Duo's own controls sit. Bottom to top: Gallery, the Add item buttons (list
+   on top), Search. Opening Add item, Search or the Easels menu brings the bar
+   back to its usual place at the bottom, where there's room to type. */
+
+/* iOS enlarges text on its own in some orientations; keep the sizes as set */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
+:root { --duo-rail-w: 56px; --duo-rail-gap: 10px; }
+
+/* The resting bar: its row of buttons becomes a column pinned to the right
+   edge. (Only the row moves: on the desktop layout the same bar also holds
+   the sidebar's list of Easels, which stays put.) */
+html.duo-rail .footer:not(.keyboard-open):not(.search-open):not(.easel-open) .add-row {
+  position: fixed !important;
+  left: auto !important;
+  top: auto !important;
+  right: calc(env(safe-area-inset-right) + 8px) !important;
+  bottom: calc(env(safe-area-inset-bottom) + 16px) !important;
+  flex-direction: column-reverse !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: var(--duo-rail-gap) !important;
+  margin: 0 !important;
+  width: var(--duo-rail-w) !important;
+  padding: 0 !important;
+  transform: none !important;
+  z-index: 30;
+}
+/* Phone layout (folded): the bar's own strip at the bottom goes too */
+html.duo-outer.duo-rail .footer:not(.keyboard-open):not(.search-open):not(.easel-open) {
+  background: none !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+html.duo-outer.duo-rail .footer:not(.keyboard-open):not(.search-open):not(.easel-open)::before,
+html.duo-outer.duo-rail .footer:not(.keyboard-open):not(.search-open):not(.easel-open)::after { display: none !important; }
+/* Parts that only matter once something is open */
+html.duo-rail .footer:not(.keyboard-open):not(.search-open):not(.easel-open) :is(.add-link-url-wrap, .send-btn, .add-head) {
+  display: none !important;
+}
+/* The text boxes are hidden but kept focusable: tapping a button focuses one,
+   which is what opens Add item / Search (and brings the bar back down) */
+html.duo-rail .footer:not(.keyboard-open):not(.search-open):not(.easel-open) :is(.mbar-easel-wrap, .search-stack, .add-title-input) {
+  position: absolute !important;
+  inset: auto !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  width: 1px !important;
+  height: 1px !important;
+  min-width: 0 !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+  overflow: hidden !important;
+}
+html.duo-rail .footer:not(.keyboard-open):not(.search-open):not(.easel-open) :is(.mbar-gallery-wrap, .mbar-search) {
+  position: relative !important;
+  inset: auto !important;
+  margin: 0 !important;
+  transform: none !important;
+  flex: none !important;
+}
+/* Add item: the three type buttons stacked, list on top */
+html.duo-rail .footer:not(.keyboard-open):not(.search-open):not(.easel-open) .add-stack {
+  position: relative !important;
+  inset: auto !important;
+  flex: none !important;
+  width: 48px !important;
+  min-width: 0 !important;
+  height: auto !important;
+  margin: 0 !important;
+  transform: none !important;
+}
+html.duo-rail .footer:not(.keyboard-open):not(.search-open):not(.easel-open) .add-stack .mbar-placeholder {
+  position: relative !important;
+  inset: auto !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 48px !important;
+  height: auto !important;
+  padding: 4px 0 !important;
+  gap: 0 !important;
+  border-radius: 24px !important;
+  transform: none !important;
+}
+html.duo-rail .footer:not(.keyboard-open):not(.search-open):not(.easel-open) .mbar-type-pick {
+  width: 40px !important;
+  height: 52px !important;
+  flex: none !important;
+}
+/* Paintbrush's single "+ Add item" pill: just the plus, as a round button */
+html.duo-rail .footer:not(.keyboard-open):not(.search-open):not(.easel-open) .add-stack .mbar-placeholder:not(.mbar-type-picks) {
+  height: 48px !important;
+  padding: 0 !important;
+}
+html.duo-rail .footer:not(.keyboard-open):not(.search-open):not(.easel-open) .mbar-placeholder-label { display: none !important; }
+
+/* Room for the rail: content stops short of it */
+html.duo-outer.duo-rail #app .page .cards-area { padding-right: calc(var(--duo-rail-w) + 16px) !important; }

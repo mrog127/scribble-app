@@ -32,7 +32,18 @@ html.duo-inner.duo-landscape #app .page :is(.gallery-desk-head, .page-header) { 
    or 96pt (measured from the screen) if it reports less. */
 html.duo-rail { --duo-col: max(env(safe-area-inset-right, 0px), 96px); --duo-rail-w: 56px; }
 
-html.duo-rail #app .page { box-sizing: border-box; padding-right: var(--duo-col) !important; }
+/* The app's whole frame ends where the column starts, so every page, detail
+   page, sheet, menu and popup (all of which live inside it) stays clear of the
+   camera and clock. It's made the reference box for fixed-position elements,
+   and clipped with clip-path rather than overflow, so the rail — the one thing
+   meant to sit in the column — can reach past its right edge. */
+html.duo-rail, html.duo-rail body { overflow: hidden; }
+html.duo-rail #app.phone {
+  width: calc(100% - var(--duo-col)) !important;
+  contain: layout;
+  overflow: visible !important;
+  clip-path: inset(0 calc(-1 * var(--duo-col)) 0 0);
+}
 
 html.duo-rail .footer:not(.keyboard-open):not(.search-open):not(.easel-open) {
   background: none !important;
@@ -46,7 +57,8 @@ html.duo-rail .footer:not(.keyboard-open):not(.search-open):not(.easel-open) .ad
   position: fixed !important;
   left: auto !important;
   top: auto !important;
-  right: calc((var(--duo-col) - var(--duo-rail-w)) / 2) !important;
+  /* Centred in the column, which starts at the app frame's right edge */
+  right: calc(-1 * (var(--duo-col) + var(--duo-rail-w)) / 2) !important;
   /* The Gallery button (48px, centred in the 56px rail) sits as far from the
      bottom edge as from the right edge */
   bottom: calc((var(--duo-col) - var(--duo-rail-w)) / 2 + 4px) !important;
@@ -120,3 +132,12 @@ html.duo-rail .footer:not(.keyboard-open):not(.search-open):not(.easel-open) .ad
   padding: 0 !important;
 }
 html.duo-rail .footer:not(.keyboard-open):not(.search-open):not(.easel-open) .mbar-placeholder-label { display: none !important; }
+
+/* Detail pages, Settings, popups and modals cover the control bar on other
+   iPhones; beside them here the rail would stay showing in the column, so it
+   steps aside while any of them is open */
+html.duo-rail .footer .add-row { transition: opacity 200ms ease; }
+html.duo-rail:has(#app :is(.note-detail-page.open, .settings-sheet.open, .archive-modal, .cal-overlay.open, .move-to-overlay.open, .row-menu-overlay)) .footer .add-row {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}

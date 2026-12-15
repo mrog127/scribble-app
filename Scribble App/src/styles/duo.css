@@ -66,12 +66,11 @@ html:is(.duo-rail, .duo-inner.duo-landscape) .footer:not(.keyboard-open):not(.se
   position: fixed !important;
   left: auto !important;
   top: auto !important;
-  /* Centred between the cards' right edge (16px inside the app frame) and
-     the screen's right edge, so it's as far from each */
-  right: calc(-1 * (var(--duo-col) - 16px + var(--duo-rail-w)) / 2) !important;
+  /* Centred in the column, under the camera */
+  right: calc(-1 * (var(--duo-col) + var(--duo-rail-w)) / 2) !important;
   /* The Gallery button (48px, centred in the 56px rail) sits as far from the
      bottom edge as from the right edge */
-  bottom: calc((var(--duo-col) + 16px) / 2 - 24px) !important;
+  bottom: calc(var(--duo-col) / 2 - 24px) !important;
   flex-direction: column-reverse !important;
   align-items: center !important;
   justify-content: flex-start !important;
@@ -248,10 +247,10 @@ html.duo-inner.duo-landscape #app.phone:has(.note-detail-page.open) .home-page >
    fixed-position parts, so it's let reach into the column the same way the
    app frame does. */
 html.duo-rail {
-  /* right edge of a 48px button centred in the strip between the cards'
-     right edge (16px inside the frame) and the screen's */
-  --duo-btn-right: calc(-1 * ((var(--duo-col) - 16px) / 2 + 24px));
-  --duo-btn-bottom: calc((var(--duo-col) + 16px) / 2 - 24px);
+  /* right edge of a 48px button centred in the column, under the camera,
+     and the same distance in from the bottom */
+  --duo-btn-right: calc(-1 * (var(--duo-col) / 2 + 24px));
+  --duo-btn-bottom: calc(var(--duo-col) / 2 - 24px);
   --duo-top-btn: 164px;   /* below the clock and Wi-Fi */
   --duo-glass-bg: rgba(250, 250, 250, 0.82);
   --duo-glass-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.12), 0 3px 12px rgba(0, 0, 0, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.95);
@@ -269,7 +268,7 @@ html.duo-rail #app .note-detail-page {
      controls, the same gutter as the Gallery and Easel pages */
   width: calc(100% + 16px) !important;
   right: auto !important;
-  --duo-btn-right: calc(-1 * ((var(--duo-col) - 16px) / 2 + 24px) + 16px);
+  --duo-btn-right: calc(-1 * (var(--duo-col) / 2 + 24px) + 16px);
 }
 html.duo-rail #app .note-detail-page .detail-footer { padding-right: 16px !important; }
 

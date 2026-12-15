@@ -225,10 +225,13 @@ html.duo-inner.duo-landscape.duo-topband #app .page .page-header { padding-top: 
 html.duo-inner.duo-landscape.duo-topband #app .footer { margin-top: -40px !important; }
 html.duo-inner.duo-landscape.duo-topband #app .footer:not(.keyboard-open):not(.search-open):not(.easel-open) { margin-top: -75px !important; }
 
-/* Front screen: the cards run 16pt further right, halving the gap to the
-   rail (32pt → 16pt). The page widens past the app frame into the column;
-   the header buttons stay lined up with the cards' right edge. */
-html.duo-rail #app .page { margin-right: -16px !important; }
+/* Front screen: the cards run to the app frame's edge, 24pt from the rail.
+   The page widens past the frame across the column; the header buttons stay
+   lined up with the cards' right edge. */
+html.duo-rail #app .page { margin-right: calc(-1 * var(--duo-col)) !important; }
+/* (The page now runs across the column too, so its header can put buttons
+   there below; the cards and header contents still end where they did) */
+html.duo-rail #app .page > :is(.page-header, .cards-area) { padding-right: var(--duo-col) !important; }
 
 /* Open sideways: a detail page's Done button sits 48pt further in, clear of
    the clock and Wi-Fi in the screen's top-right corner (not needed when iOS
@@ -480,3 +483,87 @@ html.duo[data-theme="dark-dots"] #app .project-bottom-bar .project-add-btn:hover
 html.duo #app .project-bottom-bar .project-add-btn::before,
 html.duo #app .project-bottom-bar .project-add-btn::after { display: none !important; }
 html.duo #app .project-bottom-bar .project-add-btn svg * { stroke: var(--accent-base) !important; }
+
+/* ---- Front screen: page-header buttons in the column, under the camera ----
+   An Easel page's New canvas and ⋯ go in a Liquid Glass pill, the Gallery's
+   Settings in a glass circle; Expand / Collapse stays in the header. The
+   page header is the reference box for these (it's transformed), and runs
+   the full width of the screen, so they're placed from its right edge. */
+html.duo-rail {
+  --duo-col-btn: calc(var(--duo-col) / 2 - 24px);   /* right edge of a 48px button centred in the column */
+}
+html.duo-rail #app .page .category-header-actions::before {
+  content: '';
+  position: fixed;
+  top: var(--duo-top-btn);
+  right: var(--duo-col-btn);
+  width: 48px;
+  height: 104px;
+  border-radius: 24px;
+  background: var(--duo-glass-bg) linear-gradient(180deg, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0) 45%);
+  -webkit-backdrop-filter: blur(16px) saturate(1.8);
+  backdrop-filter: blur(16px) saturate(1.8);
+  box-shadow: var(--duo-glass-shadow);
+  z-index: 39;
+  pointer-events: none;
+}
+html.duo-rail[data-theme="dark-dots"] #app .page .category-header-actions::before { background: var(--duo-glass-bg); }
+html.duo-rail #app .page .category-header-actions > .category-header-btn:nth-child(2),
+html.duo-rail #app .page .category-header-actions > .dots-menu-wrap {
+  position: fixed !important;
+  right: calc(var(--duo-col-btn) + 4px) !important;
+  left: auto !important;
+  width: 40px !important;
+  height: 40px !important;
+  margin: 0 !important;
+  z-index: 40;
+}
+html.duo-rail #app .page .category-header-actions > .category-header-btn:nth-child(2) { top: calc(var(--duo-top-btn) + 8px) !important; }
+html.duo-rail #app .page .category-header-actions > .dots-menu-wrap { top: calc(var(--duo-top-btn) + 56px) !important; }
+html.duo-rail #app .page .category-header-actions > .category-header-btn:nth-child(2),
+html.duo-rail #app .page .category-header-actions > .dots-menu-wrap > .dots-menu-btn {
+  background: none !important;
+  box-shadow: none !important;
+  border: none !important;
+}
+html.duo-rail #app .page .category-header-actions > .category-header-btn:nth-child(2) svg * { stroke: var(--duo-icon) !important; }
+html.duo-rail #app .page .category-header-actions > .dots-menu-wrap > .dots-menu-btn span { background: var(--duo-icon) !important; }
+/* its menu opens to the pill's left */
+html.duo-rail #app .page .category-header-actions > .dots-menu-wrap > .card-context-menu {
+  top: -12px !important;
+  bottom: auto !important;
+  right: calc(100% + 16px) !important;
+  left: auto !important;
+  background: rgba(250, 250, 250, 0.98) !important;
+}
+html.duo-rail[data-theme="dark-dots"] #app .page .category-header-actions > .dots-menu-wrap > .card-context-menu { background: rgba(44, 44, 46, 0.98) !important; }
+
+/* Gallery: Settings in a glass circle */
+html.duo-rail #app .home-page > .page-header .home-settings-btn:not(.home-expand-btn) {
+  position: fixed !important;
+  top: var(--duo-top-btn) !important;
+  right: var(--duo-col-btn) !important;
+  left: auto !important;
+  width: 48px !important;
+  height: 48px !important;
+  margin: 0 !important;
+  border-radius: 50% !important;
+  background: var(--duo-glass-bg) linear-gradient(180deg, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0) 45%) !important;
+  -webkit-backdrop-filter: blur(16px) saturate(1.8);
+  backdrop-filter: blur(16px) saturate(1.8);
+  box-shadow: var(--duo-glass-shadow) !important;
+  z-index: 40;
+}
+html.duo-rail[data-theme="dark-dots"] #app .home-page > .page-header .home-settings-btn:not(.home-expand-btn) { background: var(--duo-glass-bg) !important; }
+html.duo-rail #app .home-page > .page-header .home-settings-btn:not(.home-expand-btn) svg * { stroke: var(--duo-icon) !important; }
+
+/* They step aside while a detail page, Settings, a popup or a modal is open,
+   like the control bar */
+html.duo-rail:has(#app :is(.note-detail-page.open, .settings-sheet.open, .archive-modal, .cal-overlay.open, .move-to-overlay.open, .row-menu-overlay)) #app .page :is(.category-header-actions > .category-header-btn:nth-child(2), .category-header-actions > .dots-menu-wrap, .home-settings-btn:not(.home-expand-btn)),
+html.duo-rail:has(#app :is(.note-detail-page.open, .settings-sheet.open, .archive-modal, .cal-overlay.open, .move-to-overlay.open, .row-menu-overlay)) #app .page .category-header-actions::before {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+/* Gallery: Expand / Collapse keeps its place at the cards' right edge (it's
+   placed from the header's right edge, which now runs across the column) */
+html.duo-rail #app .home-page > .page-header .home-expand-btn { right: var(--duo-col) !important; }

@@ -20,13 +20,20 @@
         if (!/iPhone/.test(navigator.userAgent)) return
         var meta = document.getElementById('viewport-meta')
         var base = 'viewport-fit=cover, interactive-widget=resizes-content'
-        var lastW = 0
+        var lastW = 0, lastKey = ''
         function apply() {
           var vv = window.visualViewport
           // Size on screen in points, whatever width the page is laid out at
           var w = vv ? vv.width * vv.scale : window.innerWidth
           var h = vv ? vv.height * vv.scale : window.innerHeight
-          if (Math.abs(w - lastW) < 2) return
+          // While typing, the keyboard shortens the window: only a change of
+          // width counts then
+          var a = document.activeElement
+          var typing = !!a && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA' || a.isContentEditable)
+          if (typing && Math.abs(w - lastW) < 2) return
+          var key = Math.round(w) + 'x' + Math.round(h)
+          if (key === lastKey) return
+          lastKey = key
           lastW = w
           var long = Math.max(w, h), short = Math.min(w, h)
           // Other iPhones run about 1:2.2. Folded, iOS keeps a column for the
@@ -54,14 +61,26 @@
           window.__duo = (screenName ? screenName + (land ? ' landscape' : ' portrait') : 'not a Duo') + ', window ' + Math.round(w) + 'x' + Math.round(h)
             + ', screen ' + screen.width + 'x' + screen.height + ', layout ' + window.innerWidth + 'x' + window.innerHeight
           ;(window.__duoLog = window.__duoLog || []).push(new Date().toLocaleTimeString('en-US', { hour12: false }) + ' ' + window.__duo)
-          meta.setAttribute('content', screenName === 'inner' && land
+          var content = screenName === 'inner' && land
             ? 'width=1000, initial-scale=' + (w / 1000).toFixed(3) + ', ' + base
-            : 'width=device-width, initial-scale=1.0, ' + base)
+            : 'width=device-width, initial-scale=1.0, ' + base
+          if (meta.getAttribute('content') !== content) meta.setAttribute('content', content)
+        }
+        // Folding or unfolding, iOS reports the window's new size in steps
+        // (the width can land before the height), so look again once it has
+        // settled
+        function settle() {
+          apply()
+          setTimeout(apply, 150)
+          setTimeout(apply, 500)
+          setTimeout(apply, 1200)
         }
         apply()
-        window.addEventListener('resize', apply)
-        if (window.visualViewport) window.visualViewport.addEventListener('resize', apply)
-        window.addEventListener('orientationchange', function () { setTimeout(apply, 50) })
+        window.addEventListener('resize', settle)
+        if (window.visualViewport) window.visualViewport.addEventListener('resize', settle)
+        window.addEventListener('orientationchange', settle)
+        window.addEventListener('pageshow', settle)
+        document.addEventListener('visibilitychange', function () { if (!document.hidden) settle() })
       })()
     </script>
     <meta name="apple-mobile-web-app-capable" content="yes" />

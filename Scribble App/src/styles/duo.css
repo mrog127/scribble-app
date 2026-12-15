@@ -225,3 +225,8 @@ html.duo-inner.duo-landscape.duo-topband #app .sidebar-date { padding-top: 0 !im
 html.duo-inner.duo-landscape.duo-topband #app .page .page-header { padding-top: 8px !important; }   /* room for its buttons */
 html.duo-inner.duo-landscape.duo-topband #app .footer { margin-top: -40px !important; }
 html.duo-inner.duo-landscape.duo-topband #app .footer:not(.keyboard-open):not(.search-open):not(.easel-open) { margin-top: -75px !important; }
+
+/* Front screen: the cards run 16pt further right, halving the gap to the
+   rail (32pt → 16pt). The page widens past the app frame into the column;
+   the header buttons stay lined up with the cards' right edge. */
+html.duo-rail #app .page { margin-right: -16px !important; }

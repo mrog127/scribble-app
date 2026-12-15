@@ -20,7 +20,8 @@
         if (!/iPhone/.test(navigator.userAgent)) return
         var meta = document.getElementById('viewport-meta')
         var base = 'viewport-fit=cover, interactive-widget=resizes-content'
-        var lastW = 0, lastKey = '', lastTouch = 0, retry = 0
+        var lastW = 0, lastKey = '', lastTouch = 0, retry = 0, widthChangedAt = 0
+        var lastLayout = '', flips = [], frozen = false
         function apply() {
           // While the page is being touched or scrolled, iOS can report the
           // visible area mid-change (and scaled oddly when the page is laid
@@ -35,8 +36,13 @@
           // Size on screen in points, whatever width the page is laid out at
           var w = vv ? vv.width * vv.scale : window.innerWidth
           var h = vv ? vv.height * vv.scale : window.innerHeight
-          // While typing, the keyboard shortens the window: only a change of
-          // width counts then
+          // Only a change of width means the phone was folded, unfolded or
+          // turned. Height alone changes for other reasons (the keyboard,
+          // and iOS mid-scroll), so a change of height only counts in the
+          // couple of seconds after a change of width, when iOS can report
+          // the new width before the new height
+          if (Math.abs(w - lastW) >= 2) widthChangedAt = Date.now()
+          else if (Date.now() - widthChangedAt > 2000) return
           var a = document.activeElement
           var typing = !!a && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA' || a.isContentEditable)
           if (typing && Math.abs(w - lastW) < 2) return
@@ -53,6 +59,16 @@
           // 2x screen; the Duo's are 3x.)
           var screenName = long / short < 1.95 && window.devicePixelRatio >= 3 ? (long >= 800 ? 'inner' : 'outer') : null
           var land = w > h
+          // Each layout change resizes the page, which brings another reading:
+          // if the layout keeps changing back and forth, stop and keep the
+          // current one until the phone is next turned or reopened
+          var layout = (screenName || 'phone') + (land ? '-land' : '')
+          if (lastLayout && layout !== lastLayout) {
+            if (frozen) return
+            flips = flips.filter(function (t) { return Date.now() - t < 3000 }).concat(Date.now())
+            if (flips.length >= 6) { frozen = true; (window.__duoLog = window.__duoLog || []).push('stopped: layout kept changing'); return }
+          }
+          lastLayout = layout
           var c = document.documentElement.classList
           c.toggle('duo', !!screenName)
           c.toggle('duo-outer', screenName === 'outer')
@@ -69,7 +85,15 @@
           document.documentElement.style.setProperty('--duo-edge', (screenName === 'inner' && land ? 40 * 1000 / w : 40).toFixed(1) + 'px')
           window.__duo = (screenName ? screenName + (land ? ' landscape' : ' portrait') : 'not a Duo') + ', window ' + Math.round(w) + 'x' + Math.round(h)
             + ', screen ' + screen.width + 'x' + screen.height + ', layout ' + window.innerWidth + 'x' + window.innerHeight
-          ;(window.__duoLog = window.__duoLog || []).push(new Date().toLocaleTimeString('en-US', { hour12: false }) + ' ' + window.__duo)
+          ;(window.__duoLog = window.__duoLog || []).push(new Date().toLocaleTimeString('en-US', { hour12: false }) + ' ' + window.__duo
+            + ', visible ' + (vv ? Math.round(vv.width) + 'x' + Math.round(vv.height) + ' @' + vv.scale.toFixed(3) : '?'))
+          // Kept across launches too, so a check that went wrong can be read
+          // from the load report after reopening (TEMPORARY, with it)
+          try {
+            var kept = JSON.parse(localStorage.getItem('easels-duo-log') || '[]')
+            kept.push(new Date().toLocaleString('en-US', { hour12: false }) + ' ' + window.__duoLog[window.__duoLog.length - 1].replace(/^\S+ /, ''))
+            localStorage.setItem('easels-duo-log', JSON.stringify(kept.slice(-40)))
+          } catch (e) {}
           var content = screenName === 'inner' && land
             // scale locked, so scrolling can't zoom the page and throw the
             // measurement off
@@ -93,9 +117,10 @@
         apply()
         window.addEventListener('resize', settle)
         if (window.visualViewport) window.visualViewport.addEventListener('resize', settle)
-        window.addEventListener('orientationchange', settle)
+        function fresh() { frozen = false; flips = []; settle() }
+        window.addEventListener('orientationchange', fresh)
         window.addEventListener('pageshow', settle)
-        document.addEventListener('visibilitychange', function () { if (!document.hidden) settle() })
+        document.addEventListener('visibilitychange', function () { if (!document.hidden) fresh() })
       })()
     </script>
     <meta name="apple-mobile-web-app-capable" content="yes" />

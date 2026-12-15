@@ -106,6 +106,7 @@ async function snapshot() {
     storage,
     duo: window.__duo || 'no check (not an iPhone)',
     duoChecks: window.__duoLog || [],
+    duoChecksEarlier: (() => { try { return JSON.parse(localStorage.getItem('easels-duo-log') || '[]') } catch { return [] } })(),
     safeArea: safeAreaInsets(),
   }
 }

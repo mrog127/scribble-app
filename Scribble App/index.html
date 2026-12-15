@@ -95,9 +95,7 @@
             localStorage.setItem('easels-duo-log', JSON.stringify(kept.slice(-40)))
           } catch (e) {}
           var content = screenName === 'inner' && land
-            // scale locked, so scrolling can't zoom the page and throw the
-            // measurement off
-            ? 'width=1000, initial-scale=' + (w / 1000).toFixed(3) + ', minimum-scale=' + (w / 1000).toFixed(3) + ', maximum-scale=' + (w / 1000).toFixed(3) + ', ' + base
+            ? 'width=1000, initial-scale=' + (w / 1000).toFixed(3) + ', ' + base
             : 'width=device-width, initial-scale=1.0, ' + base
           if (meta.getAttribute('content') !== content) meta.setAttribute('content', content)
         }

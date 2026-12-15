@@ -235,3 +235,7 @@ html.duo-rail #app .page { margin-right: -16px !important; }
    the clock and Wi-Fi in the screen's top-right corner (not needed when iOS
    has started the window below them) */
 html.duo-inner.duo-landscape:not(.duo-topband) #app .note-detail-header { padding-right: calc(24px + var(--duo-edge) * 1.2) !important; }
+
+/* Open sideways with a detail page open, the left column is just the page:
+   no date header, the Gallery's / Easel's own header at the top */
+html.duo-inner.duo-landscape #app.phone:has(.note-detail-page.open) .home-page > .page-header { display: none !important; }

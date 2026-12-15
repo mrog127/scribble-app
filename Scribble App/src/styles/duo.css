@@ -265,7 +265,13 @@ html.duo-rail[data-theme="dark-dots"] {
 html.duo-rail #app .note-detail-page {
   overflow: visible !important;
   clip-path: inset(0 calc(-1 * var(--duo-col)) 0 0);
+  /* 16px wider, into the column, so its contents end 16pt short of the
+     controls, the same gutter as the Gallery and Easel pages */
+  width: calc(100% + 16px) !important;
+  right: auto !important;
+  --duo-btn-right: calc(-1 * ((var(--duo-col) - 16px) / 2 + 24px) + 16px);
 }
+html.duo-rail #app .note-detail-page .detail-footer { padding-right: 16px !important; }
 
 /* X / check (the old Done / Save button) */
 html.duo-rail #app .note-detail-page .note-detail-done {
@@ -436,11 +442,15 @@ html.duo-rail[data-theme="dark-dots"] #app .note-detail-page .mark-complete-btn:
   box-shadow: 0 0 0 0.5px rgba(140, 170, 255, 0.35), 0 3px 12px rgba(0, 0, 0, 0.3) !important;
 }
 html.duo-rail #app .note-detail-page .mark-complete-btn::before { display: none !important; }
-/* Complete: the app's own completed look, flat accent blue */
+/* Complete: flat accent blue, white text, no shadow */
 html.duo-rail #app .note-detail-page .mark-complete-btn.done {
   background: var(--accent-base) !important;
   -webkit-backdrop-filter: none !important;
   backdrop-filter: none !important;
-  color: #212121 !important;
-  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.2) !important;
+  color: #FFFFFF !important;
+  box-shadow: none !important;
 }
+html.duo-rail #app .note-detail-page .mark-complete-btn.done svg * { stroke: #FFFFFF !important; }
+/* Its bottom edge level with the pill's (the footer adds 16px below the
+   button besides its own padding) */
+html.duo-rail #app .note-detail-page .detail-footer { padding-bottom: calc(var(--duo-btn-bottom) - 16px) !important; }

@@ -3628,7 +3628,11 @@ function AppInner() {
                 style={pulseVars}
                 aria-label={activeTab === 'star' ? 'Projects' : 'Gallery'}
                 onMouseDown={e => e.preventDefault()}
-                onPointerDown={() => { if (!pageMenuOpen) startPageMenuPress() }}
+                // No press-and-hold on the iPhone Duo's front-screen rail: at the
+                // screen edge iOS holds touches back while it checks for a system
+                // gesture, so a quick tap arrived looking like a hold and opened
+                // the Easels menu (tapping on the Gallery still opens it)
+                onPointerDown={() => { if (!pageMenuOpen && !document.documentElement.classList.contains('duo-rail')) startPageMenuPress() }}
                 onPointerUp={cancelPageMenuPress}
                 onPointerLeave={cancelPageMenuPress}
                 onPointerCancel={cancelPageMenuPress}

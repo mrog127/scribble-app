@@ -47,7 +47,9 @@ html.duo-rail .footer:not(.keyboard-open):not(.search-open):not(.easel-open) .ad
   left: auto !important;
   top: auto !important;
   right: calc((var(--duo-col) - var(--duo-rail-w)) / 2) !important;
-  bottom: calc(env(safe-area-inset-bottom) + 16px) !important;
+  /* The Gallery button (48px, centred in the 56px rail) sits as far from the
+     bottom edge as from the right edge */
+  bottom: calc((var(--duo-col) - var(--duo-rail-w)) / 2 + 4px) !important;
   flex-direction: column-reverse !important;
   align-items: center !important;
   justify-content: flex-start !important;

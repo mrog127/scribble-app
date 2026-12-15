@@ -20,7 +20,7 @@ html.duo-inner.duo-landscape #app .page .cards-area {
   margin-right: calc(var(--duo-edge) * 0.4) !important;   /* 16pt */
   padding-right: 0 !important;
 }
-html.duo-inner.duo-landscape #app .page :is(.gallery-desk-head, .page-header) { padding-right: calc(var(--duo-edge) * 0.4) !important; }
+html.duo-inner.duo-landscape #app .page :is(.gallery-desk-head, .page-header):not(.gallery-desk-head .page-header) { padding-right: calc(var(--duo-edge) * 0.4) !important; }
 
 /* ---- Folded, upright: the control bar as a rail down the right edge ----
    The front screen has a column down its right edge under the camera and
@@ -53,7 +53,7 @@ html.duo-rail .footer:not(.keyboard-open):not(.search-open):not(.easel-open) {
 html.duo-rail .footer:not(.keyboard-open):not(.search-open):not(.easel-open)::before,
 html.duo-rail .footer:not(.keyboard-open):not(.search-open):not(.easel-open)::after { display: none !important; }
 
-html.duo-rail .footer:not(.keyboard-open):not(.search-open):not(.easel-open) .add-row {
+html:is(.duo-rail, .duo-inner.duo-landscape) .footer:not(.keyboard-open):not(.search-open):not(.easel-open) .add-row {
   position: fixed !important;
   left: auto !important;
   top: auto !important;
@@ -73,12 +73,12 @@ html.duo-rail .footer:not(.keyboard-open):not(.search-open):not(.easel-open) .ad
   z-index: 30;
 }
 /* Parts that only matter once something is open */
-html.duo-rail .footer:not(.keyboard-open):not(.search-open):not(.easel-open) :is(.add-link-url-wrap, .send-btn, .add-head) {
+html:is(.duo-rail, .duo-inner.duo-landscape) .footer:not(.keyboard-open):not(.search-open):not(.easel-open) :is(.add-link-url-wrap, .send-btn, .add-head) {
   display: none !important;
 }
 /* Text boxes hidden but kept focusable: tapping a button focuses one, which
    is what opens Add item / Search (and brings the bar back down) */
-html.duo-rail .footer:not(.keyboard-open):not(.search-open):not(.easel-open) :is(.mbar-easel-wrap, .search-stack, .add-title-input) {
+html:is(.duo-rail, .duo-inner.duo-landscape) .footer:not(.keyboard-open):not(.search-open):not(.easel-open) :is(.mbar-easel-wrap, .search-stack, .add-title-input) {
   position: absolute !important;
   inset: auto !important;
   right: 0 !important;
@@ -90,14 +90,14 @@ html.duo-rail .footer:not(.keyboard-open):not(.search-open):not(.easel-open) :is
   pointer-events: none !important;
   overflow: hidden !important;
 }
-html.duo-rail .footer:not(.keyboard-open):not(.search-open):not(.easel-open) :is(.mbar-gallery-wrap, .mbar-search) {
+html:is(.duo-rail, .duo-inner.duo-landscape) .footer:not(.keyboard-open):not(.search-open):not(.easel-open) :is(.mbar-gallery-wrap, .mbar-search) {
   position: relative !important;
   inset: auto !important;
   margin: 0 !important;
   transform: none !important;
   flex: none !important;
 }
-html.duo-rail .footer:not(.keyboard-open):not(.search-open):not(.easel-open) .add-stack {
+html:is(.duo-rail, .duo-inner.duo-landscape) .footer:not(.keyboard-open):not(.search-open):not(.easel-open) .add-stack {
   position: relative !important;
   inset: auto !important;
   flex: none !important;
@@ -107,7 +107,7 @@ html.duo-rail .footer:not(.keyboard-open):not(.search-open):not(.easel-open) .ad
   margin: 0 !important;
   transform: none !important;
 }
-html.duo-rail .footer:not(.keyboard-open):not(.search-open):not(.easel-open) .add-stack .mbar-placeholder {
+html:is(.duo-rail, .duo-inner.duo-landscape) .footer:not(.keyboard-open):not(.search-open):not(.easel-open) .add-stack .mbar-placeholder {
   position: relative !important;
   inset: auto !important;
   display: flex !important;
@@ -121,23 +121,52 @@ html.duo-rail .footer:not(.keyboard-open):not(.search-open):not(.easel-open) .ad
   border-radius: 24px !important;
   transform: none !important;
 }
-html.duo-rail .footer:not(.keyboard-open):not(.search-open):not(.easel-open) .mbar-type-pick {
+html:is(.duo-rail, .duo-inner.duo-landscape) .footer:not(.keyboard-open):not(.search-open):not(.easel-open) .mbar-type-pick {
   width: 40px !important;
   height: 52px !important;
   flex: none !important;
 }
 /* Paintbrush's single "+ Add item" pill: just the plus, as a round button */
-html.duo-rail .footer:not(.keyboard-open):not(.search-open):not(.easel-open) .add-stack .mbar-placeholder:not(.mbar-type-picks) {
+html:is(.duo-rail, .duo-inner.duo-landscape) .footer:not(.keyboard-open):not(.search-open):not(.easel-open) .add-stack .mbar-placeholder:not(.mbar-type-picks) {
   height: 48px !important;
   padding: 0 !important;
 }
-html.duo-rail .footer:not(.keyboard-open):not(.search-open):not(.easel-open) .mbar-placeholder-label { display: none !important; }
+html:is(.duo-rail, .duo-inner.duo-landscape) .footer:not(.keyboard-open):not(.search-open):not(.easel-open) .mbar-placeholder-label { display: none !important; }
 
 /* Detail pages, Settings, popups and modals cover the control bar on other
    iPhones; beside them here the rail would stay showing in the column, so it
    steps aside while any of them is open */
-html.duo-rail .footer .add-row { transition: opacity 200ms ease; }
-html.duo-rail:has(#app :is(.note-detail-page.open, .settings-sheet.open, .archive-modal, .cal-overlay.open, .move-to-overlay.open, .row-menu-overlay)) .footer .add-row {
+html:is(.duo-rail, .duo-inner.duo-landscape) .footer .add-row { transition: opacity 200ms ease; }
+html:is(.duo-rail, .duo-inner.duo-landscape):has(#app :is(.note-detail-page.open, .settings-sheet.open, .archive-modal, .cal-overlay.open, .move-to-overlay.open, .row-menu-overlay)) .footer .add-row {
   opacity: 0 !important;
   pointer-events: none !important;
 }
+
+/* ---- Open sideways: the same control rail, in the bottom-right corner ----
+   As on the front screen (Add item buttons with list on top, Search above),
+   minus the Gallery button, which the sidebar already has. The buttons sit
+   24pt from the right and bottom edges, and the cards end 16pt short of
+   them. (--duo-edge is 40pt in the page's scaled-down pixels.) */
+html.duo-inner.duo-landscape {
+  --duo-rail-w: 56px;
+  --duo-rail-inset: calc(var(--duo-edge) * 0.6);              /* 24pt */
+  --duo-rail-space: calc(var(--duo-rail-inset) + 48px + var(--duo-edge) * 0.4);
+}
+html.duo-inner.duo-landscape .footer:not(.keyboard-open):not(.search-open):not(.easel-open) .add-row {
+  right: calc(var(--duo-rail-inset) - 4px) !important;      /* 48px buttons in the 56px rail */
+  bottom: var(--duo-rail-inset) !important;
+}
+html.duo-inner.duo-landscape #app .page .cards-area { margin-right: var(--duo-rail-space) !important; }
+html.duo-inner.duo-landscape #app .page :is(.gallery-desk-head, .page-header):not(.gallery-desk-head .page-header) { padding-right: var(--duo-rail-space) !important; }
+
+/* No extra space at the top: iOS already keeps a band clear up there for
+   the clock and Wi-Fi, outside the app's window */
+html.duo-inner.duo-landscape #app .sidebar-date { padding-top: 0 !important; }
+html.duo-inner.duo-landscape #app .footer { margin-top: -40px !important; }
+html.duo-inner.duo-landscape #app .page .page-header { padding-top: 0 !important; }
+
+/* Sidebar tabs at the same size as the list rows' text */
+html.duo-inner.duo-landscape #app .footer :is(.text-tab, .icon-tab, .tab-label) { font-size: 16px !important; }
+/* The Gallery's header spans the cards' width too, so its button lines up
+   with the cards' right edge */
+html.duo-inner.duo-landscape #app .gallery-desk-head > .page-header { max-width: none !important; padding-right: 0 !important; }

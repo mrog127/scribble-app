@@ -145,12 +145,12 @@ html:is(.duo-rail, .duo-inner.duo-landscape):has(#app :is(.note-detail-page.open
 /* ---- Open sideways: the same control rail, in the bottom-right corner ----
    As on the front screen (Add item buttons with list on top, Search above),
    minus the Gallery button, which the sidebar already has. The buttons sit
-   24pt from the right and bottom edges, and the cards end 16pt short of
+   24pt from the right and bottom edges, and the cards end 24pt short of
    them. (--duo-edge is 40pt in the page's scaled-down pixels.) */
 html.duo-inner.duo-landscape {
   --duo-rail-w: 56px;
   --duo-rail-inset: calc(var(--duo-edge) * 0.6);              /* 24pt */
-  --duo-rail-space: calc(var(--duo-rail-inset) + 48px + var(--duo-edge) * 0.4);
+  --duo-rail-space: calc(var(--duo-rail-inset) + 48px + var(--duo-edge) * 0.6);
 }
 html.duo-inner.duo-landscape .footer:not(.keyboard-open):not(.search-open):not(.easel-open) .add-row {
   right: calc(var(--duo-rail-inset) - 4px) !important;      /* 48px buttons in the 56px rail */
@@ -163,10 +163,21 @@ html.duo-inner.duo-landscape #app .page :is(.gallery-desk-head, .page-header):no
    the clock and Wi-Fi, outside the app's window */
 html.duo-inner.duo-landscape #app .sidebar-date { padding-top: 0 !important; }
 html.duo-inner.duo-landscape #app .footer { margin-top: -40px !important; }
-html.duo-inner.duo-landscape #app .page .page-header { padding-top: 0 !important; }
+html.duo-inner.duo-landscape #app .page .page-header { padding-top: 8px !important; }   /* room for its buttons */
 
 /* Sidebar tabs at the same size as the list rows' text */
 html.duo-inner.duo-landscape #app .footer :is(.text-tab, .icon-tab, .tab-label) { font-size: 16px !important; }
 /* The Gallery's header spans the cards' width too, so its button lines up
    with the cards' right edge */
 html.duo-inner.duo-landscape #app .gallery-desk-head > .page-header { max-width: none !important; padding-right: 0 !important; }
+
+/* The cards column starts 24pt nearer the sidebar, and the things that
+   line up with it (the added-item toast, the date picker) move with it */
+html.duo-inner.duo-landscape { --duo-col-pull: calc(var(--duo-edge) * 0.6); }
+html.duo-inner.duo-landscape #app .page { padding-left: calc(340px + var(--gutter) - var(--duo-col-pull)) !important; }
+html.duo-inner.duo-landscape #app .add-toast { left: calc(340px + var(--gutter) + 28px + 16px - var(--duo-col-pull)) !important; }
+html.duo-inner.duo-landscape #app.phone:not(:has(.note-detail-page.open)) .cal-overlay { left: calc(340px + var(--gutter) + 36px - var(--duo-col-pull)) !important; }
+/* With the control bar in the corner, the Gallery tab sits half as far below
+   the Easel dots (70px → 35px); opening Add item or Search puts the bar back
+   above the tabs at the usual spacing */
+html.duo-inner.duo-landscape #app .footer:not(.keyboard-open):not(.search-open):not(.easel-open) { margin-top: -75px !important; }

@@ -1734,6 +1734,9 @@ function AppInner() {
         const isOpen = page.classList.contains('open')
         if (isOpen && !wasOpen) {
           const row = pressed.row
+          // (on the iPhone Duo the page slides in from the left instead —
+          // styles/duo.css)
+          if (document.documentElement.classList.contains('duo')) return
           if (!mobile() || !row || !row.isConnected || performance.now() - pressed.at > 1500 || page.contains(row)) return
           pressed = { row: null, at: 0 }
           if (morphPageIn(page, row)) rowOf.set(page, row)

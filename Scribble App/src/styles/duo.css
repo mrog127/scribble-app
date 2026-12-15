@@ -266,7 +266,9 @@ html.duo-rail[data-theme="dark-dots"] {
 }
 html.duo-rail #app .note-detail-page {
   overflow: visible !important;
-  clip-path: inset(0 calc(-1 * var(--duo-col)) 0 0);
+  /* (clipped at its own top, bottom and left; open to the right, so its
+     controls show in the column wherever the page is in its slide) */
+  clip-path: inset(0 -200vw 0 0);
   /* 16px wider, into the column, so its contents end 16pt short of the
      controls, the same gutter as the Gallery and Easel pages */
   width: calc(100% + 16px) !important;
@@ -572,3 +574,21 @@ html.duo-rail #app .home-page > .page-header .home-expand-btn { right: var(--duo
    buttons: only the cards themselves take taps */
 html.duo-rail #app .page > .cards-area { pointer-events: none; }
 html.duo-rail #app .page > .cards-area > * { pointer-events: auto; }
+
+/* ---- Duo, one column: a detail page slides in from the left ----
+   (instead of growing out of its row, App.jsx). On the front screen its
+   controls in the column stay put and fade in and out as it comes and goes:
+   they move against the page's slide, the same distance and timing. */
+html.duo:not(.duo-inner.duo-landscape) #app .note-detail-page {
+  transform: translateX(-100%);
+  transition: transform 350ms ease;
+}
+html.duo:not(.duo-inner.duo-landscape) #app .note-detail-page.open { transform: translateX(0); }
+html.duo-rail #app .note-detail-page :is(.note-detail-done, .detail-footer-controls) {
+  transition: transform 350ms ease, opacity 250ms ease !important;
+}
+html.duo-rail #app .note-detail-page:not(.open) :is(.note-detail-done, .detail-footer-controls) {
+  /* the page's width (the app frame plus 16px) */
+  transform: translateX(calc(100vw - var(--duo-col) + 16px)) !important;
+  opacity: 0 !important;
+}

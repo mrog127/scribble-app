@@ -454,3 +454,30 @@ html.duo-rail #app .note-detail-page .mark-complete-btn.done svg * { stroke: #FF
 /* Its bottom edge level with the pill's (the footer adds 16px below the
    button besides its own padding) */
 html.duo-rail #app .note-detail-page .detail-footer { padding-bottom: calc(var(--duo-btn-bottom) - 16px) !important; }
+
+/* ---- Canvas card plus buttons in Liquid Glass, in the card's colour ----
+   The same glass as the rest of the Duo's controls, tinted with the Easel's
+   colour, and the plus in that colour at full strength */
+html.duo #app .project-bottom-bar .project-add-btn,
+html.duo #app .project-bottom-bar .project-add-btn:hover {
+  background: rgba(var(--accent-base-rgb), 0.2) linear-gradient(180deg, rgba(255, 255, 255, 0.35), rgba(255, 255, 255, 0) 45%) !important;
+  -webkit-backdrop-filter: blur(16px) saturate(1.8) !important;
+  backdrop-filter: blur(16px) saturate(1.8) !important;
+  border: none !important;
+  box-shadow:
+    0 0 0 0.5px rgba(var(--accent-base-rgb), 0.35),
+    0 3px 12px rgba(var(--accent-base-rgb), 0.14),
+    inset 0 1px 0 rgba(255, 255, 255, 0.7) !important;
+  animation: none !important;
+}
+html.duo[data-theme="dark-dots"] #app .project-bottom-bar .project-add-btn,
+html.duo[data-theme="dark-dots"] #app .project-bottom-bar .project-add-btn:hover {
+  background: rgba(var(--accent-base-rgb), 0.22) !important;
+  box-shadow:
+    0 0 0 0.5px rgba(var(--accent-base-rgb), 0.4),
+    0 3px 12px rgba(0, 0, 0, 0.3),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
+}
+html.duo #app .project-bottom-bar .project-add-btn::before,
+html.duo #app .project-bottom-bar .project-add-btn::after { display: none !important; }
+html.duo #app .project-bottom-bar .project-add-btn svg * { stroke: var(--accent-base) !important; }

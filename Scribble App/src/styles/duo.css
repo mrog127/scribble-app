@@ -15,12 +15,12 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
    edge for the Gallery highlight, the Add item buttons and the date to sit
    40pt from it */
 html.duo-inner.duo-landscape #app.phone { --gutter: calc(var(--duo-edge) - 28px) !important; }
-html.duo-inner.duo-landscape #app .page .cards-area {
+html.duo-inner.duo-landscape #app.phone:not(:has(.note-detail-page.open)) .page .cards-area {
   max-width: none !important;
   margin-right: calc(var(--duo-edge) * 0.4) !important;   /* 16pt */
   padding-right: 0 !important;
 }
-html.duo-inner.duo-landscape #app .page :is(.gallery-desk-head, .page-header):not(.gallery-desk-head .page-header) { padding-right: calc(var(--duo-edge) * 0.4) !important; }
+html.duo-inner.duo-landscape #app.phone:not(:has(.note-detail-page.open)) .page :is(.gallery-desk-head, .page-header):not(.gallery-desk-head .page-header) { padding-right: calc(var(--duo-edge) * 0.4) !important; }
 
 /* ---- Folded, upright: the control bar as a rail down the right edge ----
    The front screen has a column down its right edge under the camera and
@@ -166,8 +166,8 @@ html.duo-inner.duo-landscape .footer:not(.keyboard-open):not(.search-open):not(.
   right: calc(var(--duo-rail-inset) - 4px) !important;      /* 48px buttons in the 56px rail */
   bottom: var(--duo-rail-inset) !important;
 }
-html.duo-inner.duo-landscape #app .page .cards-area { margin-right: var(--duo-rail-space) !important; }
-html.duo-inner.duo-landscape #app .page :is(.gallery-desk-head, .page-header):not(.gallery-desk-head .page-header) { padding-right: var(--duo-rail-space) !important; }
+html.duo-inner.duo-landscape #app.phone:not(:has(.note-detail-page.open)) .page .cards-area { margin-right: var(--duo-rail-space) !important; }
+html.duo-inner.duo-landscape #app.phone:not(:has(.note-detail-page.open)) .page :is(.gallery-desk-head, .page-header):not(.gallery-desk-head .page-header) { padding-right: var(--duo-rail-space) !important; }
 
 /* Top spacing: the desktop layout's own 40px (about 36pt here), with the
    page title level with the date */
@@ -177,13 +177,13 @@ html.duo-inner.duo-landscape #app .page .page-header { padding-top: 40px !import
 html.duo-inner.duo-landscape #app .footer :is(.text-tab, .icon-tab, .tab-label) { font-size: 16px !important; }
 /* The Gallery's header spans the cards' width too, so its button lines up
    with the cards' right edge */
-html.duo-inner.duo-landscape #app .gallery-desk-head > .page-header { max-width: none !important; padding-right: 0 !important; }
+html.duo-inner.duo-landscape #app.phone:not(:has(.note-detail-page.open)) .gallery-desk-head > .page-header { max-width: none !important; padding-right: 0 !important; }
 
 /* The cards column starts 24pt nearer the sidebar, and the things that
    line up with it (the added-item toast, the date picker) move with it */
 html.duo-inner.duo-landscape { --duo-col-pull: calc(var(--duo-edge) * 0.6); }
-html.duo-inner.duo-landscape #app .page { padding-left: calc(340px + var(--gutter) - var(--duo-col-pull)) !important; }
-html.duo-inner.duo-landscape #app .add-toast { left: calc(340px + var(--gutter) + 28px + 16px - var(--duo-col-pull)) !important; }
+html.duo-inner.duo-landscape #app.phone:not(:has(.note-detail-page.open)) .page { padding-left: calc(340px + var(--gutter) - var(--duo-col-pull)) !important; }
+html.duo-inner.duo-landscape #app.phone:not(:has(.note-detail-page.open)) .add-toast { left: calc(340px + var(--gutter) + 28px + 16px - var(--duo-col-pull)) !important; }
 html.duo-inner.duo-landscape #app.phone:not(:has(.note-detail-page.open)) .cal-overlay { left: calc(340px + var(--gutter) + 36px - var(--duo-col-pull)) !important; }
 /* With the control bar in the corner, the Gallery tab sits half as far below
    the Easel dots (70px → 35px); opening Add item or Search puts the bar back
@@ -230,3 +230,8 @@ html.duo-inner.duo-landscape.duo-topband #app .footer:not(.keyboard-open):not(.s
    rail (32pt → 16pt). The page widens past the app frame into the column;
    the header buttons stay lined up with the cards' right edge. */
 html.duo-rail #app .page { margin-right: -16px !important; }
+
+/* Open sideways: a detail page's Done button sits 48pt further in, clear of
+   the clock and Wi-Fi in the screen's top-right corner (not needed when iOS
+   has started the window below them) */
+html.duo-inner.duo-landscape:not(.duo-topband) #app .note-detail-header { padding-right: calc(24px + var(--duo-edge) * 1.2) !important; }

@@ -20,8 +20,17 @@
         if (!/iPhone/.test(navigator.userAgent)) return
         var meta = document.getElementById('viewport-meta')
         var base = 'viewport-fit=cover, interactive-widget=resizes-content'
-        var lastW = 0, lastKey = ''
+        var lastW = 0, lastKey = '', lastTouch = 0, retry = 0
         function apply() {
+          // While the page is being touched or scrolled, iOS can report the
+          // visible area mid-change (and scaled oddly when the page is laid
+          // out wider than the screen); folding and turning don't happen
+          // mid-scroll, so wait until it's still
+          if (Date.now() - lastTouch < 700) {
+            clearTimeout(retry)
+            retry = setTimeout(apply, 750)
+            return
+          }
           var vv = window.visualViewport
           // Size on screen in points, whatever width the page is laid out at
           var w = vv ? vv.width * vv.scale : window.innerWidth
@@ -62,7 +71,9 @@
             + ', screen ' + screen.width + 'x' + screen.height + ', layout ' + window.innerWidth + 'x' + window.innerHeight
           ;(window.__duoLog = window.__duoLog || []).push(new Date().toLocaleTimeString('en-US', { hour12: false }) + ' ' + window.__duo)
           var content = screenName === 'inner' && land
-            ? 'width=1000, initial-scale=' + (w / 1000).toFixed(3) + ', ' + base
+            // scale locked, so scrolling can't zoom the page and throw the
+            // measurement off
+            ? 'width=1000, initial-scale=' + (w / 1000).toFixed(3) + ', minimum-scale=' + (w / 1000).toFixed(3) + ', maximum-scale=' + (w / 1000).toFixed(3) + ', ' + base
             : 'width=device-width, initial-scale=1.0, ' + base
           if (meta.getAttribute('content') !== content) meta.setAttribute('content', content)
         }
@@ -75,6 +86,10 @@
           setTimeout(apply, 500)
           setTimeout(apply, 1200)
         }
+        function touched() { lastTouch = Date.now() }
+        document.addEventListener('touchstart', touched, { capture: true, passive: true })
+        document.addEventListener('touchmove', touched, { capture: true, passive: true })
+        document.addEventListener('scroll', touched, { capture: true, passive: true })
         apply()
         window.addEventListener('resize', settle)
         if (window.visualViewport) window.visualViewport.addEventListener('resize', settle)

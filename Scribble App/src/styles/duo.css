@@ -567,3 +567,8 @@ html.duo-rail:has(#app :is(.note-detail-page.open, .settings-sheet.open, .archiv
 /* Gallery: Expand / Collapse keeps its place at the cards' right edge (it's
    placed from the header's right edge, which now runs across the column) */
 html.duo-rail #app .home-page > .page-header .home-expand-btn { right: var(--duo-col) !important; }
+/* The cards area sits above the header (z-index 2 to its 1) and now runs
+   across the column too, so its empty edge would take taps meant for these
+   buttons: only the cards themselves take taps */
+html.duo-rail #app .page > .cards-area { pointer-events: none; }
+html.duo-rail #app .page > .cards-area > * { pointer-events: auto; }

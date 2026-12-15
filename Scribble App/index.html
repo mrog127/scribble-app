@@ -45,6 +45,10 @@
           // Front screen, upright: the control bar as a rail down the right edge,
           // in the column under the camera and clock (styles/duo.css)
           c.toggle('duo-rail', screenName === 'outer' && !land)
+          // Open sideways, iOS sometimes starts the app's window below a band
+          // it keeps for the clock and Wi-Fi (about 548pt tall instead of
+          // 626); then the page drops its own top spacing (styles/duo.css)
+          c.toggle('duo-topband', screenName === 'inner' && land && h / w < 0.66)
           // 40pt on the actual screen, in the page's (scaled-down) pixels
           document.documentElement.style.setProperty('--duo-edge', (screenName === 'inner' && land ? 40 * 1000 / w : 40).toFixed(1) + 'px')
           window.__duo = (screenName ? screenName + (land ? ' landscape' : ' portrait') : 'not a Duo') + ', window ' + Math.round(w) + 'x' + Math.round(h)

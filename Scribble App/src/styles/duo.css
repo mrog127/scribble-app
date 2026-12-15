@@ -32,6 +32,15 @@ html.duo-inner.duo-landscape #app .page :is(.gallery-desk-head, .page-header):no
    or 96pt (measured from the screen) if it reports less. */
 html.duo-rail { --duo-col: max(env(safe-area-inset-right, 0px), 96px); --duo-rail-w: 56px; }
 
+/* The Easels menu stays in the app frame, like other popups, and its top
+   keeps 24pt clear of the screen's top edge (it opens upward off the bar,
+   whose top here is 78px above the bottom) */
+html.duo-rail #app .card-context-menu.mbar-page-menu {
+  width: calc(100vw - var(--duo-col) - 2 * var(--mbar-side) + 16px) !important;
+  max-height: calc(var(--ivh, 100dvh) - 78px - 24px) !important;
+  box-sizing: border-box !important;
+}
+
 /* The app's whole frame ends where the column starts, so every page, detail
    page, sheet, menu and popup (all of which live inside it) stays clear of the
    camera and clock. It's made the reference box for fixed-position elements,
@@ -57,11 +66,12 @@ html:is(.duo-rail, .duo-inner.duo-landscape) .footer:not(.keyboard-open):not(.se
   position: fixed !important;
   left: auto !important;
   top: auto !important;
-  /* Centred in the column, which starts at the app frame's right edge */
-  right: calc(-1 * (var(--duo-col) + var(--duo-rail-w)) / 2) !important;
+  /* Centred between the cards' right edge (16px inside the app frame) and
+     the screen's right edge, so it's as far from each */
+  right: calc(-1 * (var(--duo-col) - 16px + var(--duo-rail-w)) / 2) !important;
   /* The Gallery button (48px, centred in the 56px rail) sits as far from the
      bottom edge as from the right edge */
-  bottom: calc((var(--duo-col) - var(--duo-rail-w)) / 2 + 4px) !important;
+  bottom: calc((var(--duo-col) + 16px) / 2 - 24px) !important;
   flex-direction: column-reverse !important;
   align-items: center !important;
   justify-content: flex-start !important;
@@ -159,11 +169,9 @@ html.duo-inner.duo-landscape .footer:not(.keyboard-open):not(.search-open):not(.
 html.duo-inner.duo-landscape #app .page .cards-area { margin-right: var(--duo-rail-space) !important; }
 html.duo-inner.duo-landscape #app .page :is(.gallery-desk-head, .page-header):not(.gallery-desk-head .page-header) { padding-right: var(--duo-rail-space) !important; }
 
-/* No extra space at the top: iOS already keeps a band clear up there for
-   the clock and Wi-Fi, outside the app's window */
-html.duo-inner.duo-landscape #app .sidebar-date { padding-top: 0 !important; }
-html.duo-inner.duo-landscape #app .footer { margin-top: -40px !important; }
-html.duo-inner.duo-landscape #app .page .page-header { padding-top: 8px !important; }   /* room for its buttons */
+/* Top spacing: the desktop layout's own 40px (about 36pt here), with the
+   page title level with the date */
+html.duo-inner.duo-landscape #app .page .page-header { padding-top: 40px !important; }
 
 /* Sidebar tabs at the same size as the list rows' text */
 html.duo-inner.duo-landscape #app .footer :is(.text-tab, .icon-tab, .tab-label) { font-size: 16px !important; }
@@ -180,4 +188,40 @@ html.duo-inner.duo-landscape #app.phone:not(:has(.note-detail-page.open)) .cal-o
 /* With the control bar in the corner, the Gallery tab sits half as far below
    the Easel dots (70px → 35px); opening Add item or Search puts the bar back
    above the tabs at the usual spacing */
-html.duo-inner.duo-landscape #app .footer:not(.keyboard-open):not(.search-open):not(.easel-open) { margin-top: -75px !important; }
+html.duo-inner.duo-landscape #app .footer:not(.keyboard-open):not(.search-open):not(.easel-open) { margin-top: -35px !important; }
+
+/* ---- Rail buttons in iOS's Liquid Glass look ----
+   Matching the system's own floating buttons beside them: a near-white,
+   lightly frosted fill, a hairline edge and a soft, low shadow, instead of
+   the app's bevelled glass. */
+html:is(.duo-rail, .duo-inner.duo-landscape) .footer:not(.keyboard-open):not(.search-open):not(.easel-open) :is(.add-stack, .mbar-circle) {
+  background-color: rgba(250, 250, 250, 0.82) !important;
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0) 45%) !important;
+  -webkit-backdrop-filter: blur(16px) saturate(1.8) !important;
+  backdrop-filter: blur(16px) saturate(1.8) !important;
+  border: none !important;
+  box-shadow:
+    0 0 0 0.5px rgba(0, 0, 0, 0.12),
+    0 3px 12px rgba(0, 0, 0, 0.07),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    inset 0 -1px 2px rgba(0, 0, 0, 0.025) !important;
+}
+html:is(.duo-rail, .duo-inner.duo-landscape) .footer:not(.keyboard-open):not(.search-open):not(.easel-open) :is(.add-stack, .mbar-circle)::before { display: none !important; }
+html:is(.duo-rail, .duo-inner.duo-landscape) .footer:not(.keyboard-open):not(.search-open):not(.easel-open) :is(.add-stack, .mbar-circle) svg :is(path, line, polyline, rect, circle, polygon) { stroke: #1C1C1E; }
+/* Dark Dots: the system's dark glass */
+html:is(.duo-rail, .duo-inner.duo-landscape)[data-theme="dark-dots"] .footer:not(.keyboard-open):not(.search-open):not(.easel-open) :is(.add-stack, .mbar-circle) {
+  background-color: rgba(36, 36, 38, 0.82) !important;
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0) 45%) !important;
+  box-shadow:
+    0 0 0 0.5px rgba(255, 255, 255, 0.14),
+    0 3px 12px rgba(0, 0, 0, 0.3),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
+}
+html:is(.duo-rail, .duo-inner.duo-landscape)[data-theme="dark-dots"] .footer:not(.keyboard-open):not(.search-open):not(.easel-open) :is(.add-stack, .mbar-circle) svg :is(path, line, polyline, rect, circle, polygon) { stroke: #F2F2F7; }
+
+/* …unless iOS has already left a band clear at the top (index.html), in
+   which case the page starts right below it */
+html.duo-inner.duo-landscape.duo-topband #app .sidebar-date { padding-top: 0 !important; }
+html.duo-inner.duo-landscape.duo-topband #app .page .page-header { padding-top: 8px !important; }   /* room for its buttons */
+html.duo-inner.duo-landscape.duo-topband #app .footer { margin-top: -40px !important; }
+html.duo-inner.duo-landscape.duo-topband #app .footer:not(.keyboard-open):not(.search-open):not(.easel-open) { margin-top: -75px !important; }

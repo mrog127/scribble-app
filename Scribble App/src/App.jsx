@@ -2208,6 +2208,32 @@ function AppInner() {
     e.target.classList.toggle('scrolled', scrollY > 1)
   }, [])
 
+  // The header's fade can be left part-way (the date still faintly there
+  // over cards scrolled well past it) when iOS's last scroll update of a
+  // fling doesn't reach React. So once a scroll comes to rest — and after a
+  // finger lifts — it's set again from where the page actually is.
+  useEffect(() => {
+    let raf = 0, timer = 0
+    const sync = () => {
+      const pg = document.querySelector('#app > .page.active:not(.page-exiting):not(.drag-incoming):not(.tab-drag-from)')
+      if (!pg || document.querySelector('#app > .page.drag-incoming')) return
+      handleScroll({ target: pg })
+    }
+    const soon = () => {
+      cancelAnimationFrame(raf); clearTimeout(timer)
+      raf = requestAnimationFrame(sync)
+      timer = setTimeout(sync, 450)
+    }
+    const onScrollEnd = (e) => { if (e.target?.classList?.contains('page')) soon() }
+    document.addEventListener('scrollend', onScrollEnd, true)
+    document.addEventListener('touchend', soon, { passive: true })
+    return () => {
+      document.removeEventListener('scrollend', onScrollEnd, true)
+      document.removeEventListener('touchend', soon)
+      cancelAnimationFrame(raf); clearTimeout(timer)
+    }
+  }, [handleScroll])
+
   const handleTabsScroll = useCallback(() => {
     const selected = document.querySelector('.text-tab.selected, .icon-tab.selected')
     const indicator = document.getElementById('tabIndicator')

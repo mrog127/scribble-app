@@ -15,6 +15,7 @@ import { installPushSync } from './push.js'
 import { installTheme } from './themes.js'
 import { installRowFlashPill } from './rowFlashPill.js'
 import { installShellSnapshot } from './shellSnapshot.js'
+import { installDuoColumnSwipe } from './duoColumnSwipe.js'
 import { installLoadReport, noteReload, logEvent } from './loadReport.js'   // TEMPORARY diagnostics
 
 // Paint in the saved theme before the first render
@@ -28,6 +29,7 @@ installOutbox()
 installPushSync()
 // Keep a copy of the app's frame for index.html to paint on the next open
 installShellSnapshot()
+installDuoColumnSwipe()
 installLoadReport()
 
 // The app shell is cached by a service worker, so it opens (and starts) with no

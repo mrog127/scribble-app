@@ -98,9 +98,8 @@
         // readings hold still, then follow them
         var timer = 0, prev = null, waitedSince = 0
         function check() {
-          clearTimeout(timer)
-          var a = document.activeElement
-          if (a && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA' || a.isContentEditable)) return
+          clearTimeout(timer); timer = 0
+          if (document.hidden) return
           var r = read()
           if (!plausible(r)) { prev = null; again(); return }
           if (Math.abs(r.w - decidedW) < 2 && !prev) return
@@ -133,13 +132,17 @@
           setClasses(k, r)
           log(describe(k, r))
         }
-        function again() { clearTimeout(timer); timer = setTimeout(check, 250) }
+        function again() { clearTimeout(timer); timer = setTimeout(function () { timer = 0; check() }, 250) }
         window.addEventListener('resize', again)
         if (window.visualViewport) window.visualViewport.addEventListener('resize', again)
         window.addEventListener('orientationchange', again)
         window.addEventListener('pageshow', again)
         document.addEventListener('visibilitychange', function () { if (!document.hidden) again() })
         if (!plausible(r0)) again()
+        // …and a look once a second as well: a fold while the app was away,
+        // or one whose resize events iOS never sent, is still caught (it
+        // costs nothing while the width hasn't changed)
+        setInterval(function () { if (!timer) check() }, 1000)
       })()
     </script>
     <meta name="apple-mobile-web-app-capable" content="yes" />

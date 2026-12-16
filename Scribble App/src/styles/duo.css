@@ -434,23 +434,23 @@ html.duo-rail #app .note-detail-page .detail-footer-controls .detail-footer-proj
   fill: none !important;
 }
 
-/* Mark as Complete, in the page at its usual size: transparent blue Liquid
-   Glass; once complete, the flat accent blue it always had */
+/* Mark as Complete, in the page at its usual size: transparent Liquid Glass
+   in the Easel's colour; once complete, that colour flat */
 html.duo-rail #app .note-detail-page .mark-complete-btn {
-  background: rgba(105, 147, 254, 0.2) linear-gradient(180deg, rgba(255, 255, 255, 0.35), rgba(255, 255, 255, 0) 45%) !important;
+  background: rgba(var(--accent-base-rgb), 0.2) linear-gradient(180deg, rgba(255, 255, 255, 0.35), rgba(255, 255, 255, 0) 45%) !important;
   -webkit-backdrop-filter: blur(16px) saturate(1.8) !important;
   backdrop-filter: blur(16px) saturate(1.8) !important;
   border: none !important;
-  box-shadow: 0 0 0 0.5px rgba(63, 89, 153, 0.25), 0 3px 12px rgba(63, 89, 153, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.7) !important;
+  box-shadow: 0 0 0 0.5px rgba(var(--accent-base-rgb), 0.3), 0 3px 12px rgba(var(--accent-base-rgb), 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.7) !important;
   color: var(--accent-base) !important;
   animation: none !important;
 }
 html.duo-rail[data-theme="dark-dots"] #app .note-detail-page .mark-complete-btn:not(.done) {
-  background: rgba(105, 147, 254, 0.22) !important;
-  box-shadow: 0 0 0 0.5px rgba(140, 170, 255, 0.35), 0 3px 12px rgba(0, 0, 0, 0.3) !important;
+  background: rgba(var(--accent-base-rgb), 0.22) !important;
+  box-shadow: 0 0 0 0.5px rgba(var(--accent-base-rgb), 0.4), 0 3px 12px rgba(0, 0, 0, 0.3) !important;
 }
 html.duo-rail #app .note-detail-page .mark-complete-btn::before { display: none !important; }
-/* Complete: flat accent blue, white text, no shadow */
+/* Complete: the Easel's colour flat, white text, no shadow */
 html.duo-rail #app .note-detail-page .mark-complete-btn.done {
   background: var(--accent-base) !important;
   -webkit-backdrop-filter: none !important;
@@ -624,3 +624,47 @@ html.duo-rail #app .page .category-header-actions::before {
 html.duo-rail #app .note-detail-page .note-detail-done {
   transition: top 280ms cubic-bezier(0.3, 0.9, 0.3, 1), transform 350ms ease, opacity 250ms ease !important;
 }
+
+/* ---- Front screen: Settings ----
+   The sheet's backdrop runs under the column too, but its contents stop at
+   the column's edge, where the Gallery's cards do; its X is a Liquid Glass
+   button in the column under the clock, like a detail page's (the sheet is
+   the X's frame: 'fixed' inside it, since it slides) */
+html.duo-rail #app .settings-sheet { right: calc(-1 * var(--duo-col)) !important; }
+html.duo-rail #app .settings-sheet .page { margin-right: 0 !important; }
+/* (its header row mustn't be the X's frame instead: no translate on it) */
+html.duo-rail #app #page-menu > .page-header > .settings-header-row { translate: none !important; }
+html.duo-rail #app .settings-sheet .settings-body { padding-right: var(--duo-col) !important; }
+html.duo-rail #app #page-menu .settings-close-btn {
+  position: fixed !important;
+  top: var(--duo-top-btn) !important;
+  right: calc(var(--duo-col) / 2 - 24px) !important;
+  left: auto !important;
+  width: 48px !important;
+  height: 48px !important;
+  min-width: 0 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border-radius: 50% !important;
+  border: none !important;
+  background: var(--duo-glass-bg) linear-gradient(180deg, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0) 45%) !important;
+  -webkit-backdrop-filter: blur(16px) saturate(1.8);
+  backdrop-filter: blur(16px) saturate(1.8);
+  box-shadow: var(--duo-glass-shadow) !important;
+  z-index: 41;
+  transition: top 280ms cubic-bezier(0.3, 0.9, 0.3, 1);
+}
+html.duo-rail[data-theme="dark-dots"] #app #page-menu .settings-close-btn { background: var(--duo-glass-bg) !important; }
+html.duo-rail #app #page-menu .settings-close-btn svg { display: none; }
+html.duo-rail #app #page-menu .settings-close-btn::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 22px;
+  height: 22px;
+  background: var(--duo-icon);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 6l12 12M18 6L6 18' stroke='black' stroke-width='2' stroke-linecap='round' fill='none'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 6l12 12M18 6L6 18' stroke='black' stroke-width='2' stroke-linecap='round' fill='none'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+html.duo-rail #app #page-menu .settings-close-btn::after { display: none !important; }

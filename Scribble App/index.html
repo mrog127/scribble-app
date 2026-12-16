@@ -55,7 +55,7 @@
           try {
             var kept = JSON.parse(localStorage.getItem('easels-duo-log') || '[]')
             kept.push(new Date().toLocaleDateString('en-US') + ' ' + line)
-            localStorage.setItem('easels-duo-log', JSON.stringify(kept.slice(-40)))
+            localStorage.setItem('easels-duo-log', JSON.stringify(kept.slice(-80)))
           } catch (e) {}
         }
         function describe(k, r) {
@@ -143,6 +143,33 @@
         // or one whose resize events iOS never sent, is still caught (it
         // costs nothing while the width hasn't changed)
         setInterval(function () { if (!timer) check() }, 1000)
+
+        // TEMPORARY, for the load report: why taps go unanswered open
+        // sideways — script errors, the page's script stalling, and, open
+        // sideways, where each touch lands and whether a tap follows
+        window.addEventListener('error', function (e) { log('error: ' + e.message + ' @' + String(e.filename || '').split('/').pop() + ':' + e.lineno) })
+        window.addEventListener('unhandledrejection', function (e) { log('rejected: ' + String((e.reason && e.reason.message) || e.reason)) })
+        var beat = Date.now()
+        setInterval(function () {
+          var n = Date.now()
+          if (!document.hidden && n - beat > 1500) log('script stalled ' + (n - beat) + 'ms')
+          beat = n
+        }, 500)
+        document.addEventListener('visibilitychange', function () { beat = Date.now() })
+        function what(el) {
+          if (!el) return 'nothing'
+          var cls = typeof el.className === 'string' ? el.className : (el.getAttribute && el.getAttribute('class')) || ''
+          return el.tagName.toLowerCase() + (cls ? '.' + cls.trim().split(/\s+/).slice(0, 2).join('.') : '')
+        }
+        var touchesLogged = 0
+        ;['pointerdown', 'click'].forEach(function (type) {
+          document.addEventListener(type, function (e) {
+            if (!c.contains('duo-landscape') || touchesLogged > 30) return
+            touchesLogged++
+            var top = document.elementFromPoint(e.clientX, e.clientY)
+            log(type + ' at ' + Math.round(e.clientX) + ',' + Math.round(e.clientY) + ' on ' + what(e.target) + (top !== e.target ? ' (top there: ' + what(top) + ')' : ''))
+          }, { capture: true, passive: true })
+        })
 
         // TEMPORARY, for the load report: whether iOS tells the page anything
         // when the Dynamic Island grows (a Live Activity) — its safe-area

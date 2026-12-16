@@ -1521,7 +1521,31 @@ function AppInner() {
     return () => cancelAnimationFrame(raf)
   }, [searchOpen])
 
+  // iPhone Duo front screen: the search panel grows out of the rail's Search
+  // button at the right edge, and pours back into it (addMorph.js)
+  const searchFromRef = useRef(null)
+  useLayoutEffect(() => {
+    if (!searchOpen || !searchFromRef.current) return
+    const card = document.querySelector('.search-panel .save-to-card')
+    if (card) morphPanelIn(card, { rect: searchFromRef.current, radius: 24 }, { side: true })
+    searchFromRef.current = null
+  }, [searchOpen])
+
   const closeSearch = useCallback(() => {
+    if (document.documentElement.classList.contains('duo-rail')) {
+      const card = document.querySelector('.search-panel .save-to-card')
+      const btn = document.querySelector('.footer .mbar-search')
+      if (card && btn) {
+        // (the copy that pours back lives in a stand-in for the panel, which
+        // its styles hang off, until it has gone)
+        const host = document.createElement('div')
+        host.className = 'save-to-panel search-panel'
+        host.style.cssText = 'position:fixed;inset:0;padding:0;margin:0;background:none;box-shadow:none;border:none;pointer-events:none;z-index:60;display:block;opacity:1;transform:none;'
+        document.getElementById('app')?.appendChild(host)
+        morphPanelOut(card, { el: btn }, { side: true, host })
+        setTimeout(() => host.remove(), 1500)
+      }
+    }
     setSearchOpen(false)
     setSearchQuery('')
     searchInputRef.current?.blur()
@@ -4134,7 +4158,9 @@ function AppInner() {
               className="mbar-circle mbar-search"
               aria-label="Search"
               onMouseDown={e => e.preventDefault()}
-              onClick={() => {
+              onClick={e => {
+                // (on the Duo's rail: where the panel grows from)
+                if (document.documentElement.classList.contains('duo-rail')) searchFromRef.current = e.currentTarget.getBoundingClientRect()
                 // Focus first, still inside the gesture, then re-style into place
                 searchInputRef.current?.focus({ preventScroll: true })
                 setSearchOpen(true)

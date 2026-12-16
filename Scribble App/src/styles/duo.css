@@ -592,3 +592,8 @@ html.duo-rail #app .note-detail-page:not(.open) :is(.note-detail-done, .detail-f
   transform: translateX(calc(100vw - var(--duo-col) + 16px)) !important;
   opacity: 0 !important;
 }
+
+/* Front screen: Search's field fades in at the foot of its panel as the panel
+   grows out of the rail (App.jsx, addMorph.js) */
+@keyframes duo-search-field-in { from { opacity: 0; } to { opacity: 1; } }
+html.duo-rail .footer.search-open .add-row { animation: duo-search-field-in 260ms ease 140ms both; }

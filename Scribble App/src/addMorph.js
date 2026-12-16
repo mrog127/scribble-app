@@ -93,13 +93,17 @@ function keyboardEdge(opening) {
 // Squeeze a genie shape's width about its middle by k (1 = untouched) — for a
 // shape travelling between two things of the same width, so it visibly morphs
 function squish(genie, k) {
+  // (every squeeze in the app at half its original depth)
+  k = 1 - (1 - k) * SQUEEZE_SCALE
   if (k === 1) return genie
   const cx = (genie.box.left + genie.box.right) / 2
   const sx = (x) => cx + (x - cx) * k
   const box = { ...genie.box, left: sx(genie.box.left), right: sx(genie.box.right), width: genie.box.width * k }
   return { box, pts: genie.pts.map(([x, y]) => [sx(x), y]), foot: { ...genie.foot, left: sx(genie.foot.left), right: sx(genie.foot.right) } }
 }
-// …to SQUISH of its width halfway through, and back out by the end
+const SQUEEZE_SCALE = 0.5
+// …to SQUISH of its width halfway through, and back out by the end (before
+// SQUEEZE_SCALE halves it)
 const SQUISH = 2 / 3
 const squishAt = (f) => 1 - (1 - SQUISH) * Math.sin(Math.PI * clamp01(f))
 
@@ -333,6 +337,18 @@ export function genieShape(a, ra, b, rb, t, pillAt) {
   const bottomRow = edge(1)
   return { box, pts, foot: { left: bottomRow[0], right: bottomRow[1], bottom } }
 }
+// The same genie turned on its side: for a shape growing out of (or into) a
+// control at the screen's right edge — the iPhone Duo's front-screen rail —
+// rather than the bar at the bottom. The edge nearest the control lags.
+export function sideGenieShape(a, ra, b, rb, t, pillAt) {
+  const T = (r) => ({ left: r.top, right: r.bottom, top: r.left, bottom: r.right, width: r.height, height: r.width })
+  const g = genieShape(T(a), ra, T(b), rb, t, pillAt)
+  const box = { left: g.box.top, right: g.box.bottom, top: g.box.left, bottom: g.box.right, width: g.box.height, height: g.box.width }
+  return { box, pts: g.pts.map(([x, y]) => [y, x]), foot: { left: box.left, right: box.right, bottom: box.bottom } }
+}
+// Whether the bar is the Duo's front-screen rail (styles/duo.css)
+const onRail = () => document.documentElement.classList.contains('duo-rail')
+
 // The plain version: every edge leaves at once and lands at once (each moving
 // as fast as its distance needs), over the whole TOTAL — no genie lag
 export function rectShape(a, ra, b, rb, t, total = TOTAL, waist = 0) {
@@ -477,6 +493,8 @@ export function startAddMorph(fromEl, footerEl) {
 
   const pillEl = fromEl
   const fromCard = !!fromEl.matches?.('.card')
+  // out of the Duo's rail, at the right edge: the genie grows sideways
+  const side = onRail() && footer.contains(fromEl)
   const from = pillEl.getBoundingClientRect()
   if (!from.width || !from.height) return
   const fromR = cornerOf(pillEl, from)
@@ -487,7 +505,7 @@ export function startAddMorph(fromEl, footerEl) {
   footer.after(ghost)
   const picks = pillEl.querySelector('.mbar-type-picks, .mbar-placeholder')
   let pr = picks?.getBoundingClientRect()
-  let icons = pillIcons(pillEl, from)
+  let icons = side ? null : pillIcons(pillEl, from)
   // A plain button: its own face fades out instead of the pill's icons
   if (!icons) {
     icons = faceOf(pillEl, from)
@@ -524,7 +542,7 @@ export function startAddMorph(fromEl, footerEl) {
     setClip(footer, '')
     const to = open ? footer.getBoundingClientRect() : from
     const toR = open ? (parseFloat(getComputedStyle(footer).borderTopLeftRadius) || 32) : fromR
-    let shape = genieShape(from, fromR, to, toR, t, 'a')
+    let shape = (side ? sideGenieShape : genieShape)(from, fromR, to, toR, t, 'a')
     // Out of a canvas card: narrowed 10% about its middle halfway through
     if (fromCard) shape = squish(shape, 1 - 0.1 * Math.sin(Math.PI * clamp01(t / TOTAL)))
     const genie = riseAbove(shape, kbEdge?.(now))
@@ -536,8 +554,12 @@ export function startAddMorph(fromEl, footerEl) {
       footer.style.transform = fit(to, box)
       setClip(footer, clipFor(inset(pts, box, 2), box, to))
     }
-    // The pill's icons stay with the shape's foot, centred
-    if (icons && pr) {
+    // The pill's icons stay with the shape's foot, centred (on the rail: the
+    // pill's own face, where the pill was)
+    if (icons && side) {
+      icons.style.left = (from.left - box.left) + 'px'
+      icons.style.top = (from.top - box.top) + 'px'
+    } else if (icons && pr) {
       icons.style.left = ((foot.left + foot.right) / 2 - box.left - pr.width / 2) + 'px'
       icons.style.top = (foot.bottom - box.top - (from.bottom - pr.top)) + 'px'
     }
@@ -649,7 +671,7 @@ function morphOut(footer, dest) {
     const t = t0 ? (now - t0) * (TOTAL / span) : 0
     const to = target ? dest.rect(target) : from
     const toR = target ? dest.radius(target, to) : fromR
-    let shape = genieShape(from, fromR, to, toR, t, 'b')
+    let shape = (dest.side ? sideGenieShape : genieShape)(from, fromR, to, toR, t, 'b')
     if (dest.squish && target) shape = squish(shape, squishAt(t / TOTAL))
     else if (dest.squeeze && target) shape = squish(shape, 1 - dest.squeeze * Math.sin(Math.PI * clamp01(t / TOTAL)))
     const genie = riseAbove(shape, kbEdge?.(now))
@@ -737,7 +759,9 @@ export function startAddMorphClose(footer) {
     return
   }
   let icons = null, pr = null
+  const side = onRail()
   morphOut(footer, {
+    side,
     find: () => footer.querySelector('.add-stack'),
     found: (pill, glass) => {
       pill.style.opacity = '0'
@@ -746,12 +770,20 @@ export function startAddMorphClose(footer) {
       // as the keyboard goes, so only the offset is kept)
       const ir = pill.querySelector('.mbar-type-picks, .mbar-placeholder')?.getBoundingClientRect()
       pr = ir ? { width: ir.width, fromBottom: r.bottom - ir.top } : null
-      icons = pillIcons(pill, r)
+      icons = side ? faceOf(pill, r) : pillIcons(pill, r)
       if (icons) { icons.style.opacity = '0'; glass.el.appendChild(icons) }
     },
     rect: (pill) => pill.getBoundingClientRect(),
     radius: (pill, r) => parseFloat(getComputedStyle(pill).borderTopLeftRadius) || r.height / 2,
     frame: (pill, { box, foot }, f) => {
+      // (on the rail: the pill's own face, on the pill)
+      if (icons && side) {
+        const r = pill.getBoundingClientRect()
+        icons.style.left = (r.left - box.left) + 'px'
+        icons.style.top = (r.top - box.top) + 'px'
+        icons.style.opacity = String(ease((f - 0.3) / 0.55))
+        return
+      }
       if (!icons || !pr) return
       // The pill is still settling (its width eases as the bar comes back), so
       // the icons take its current width and place every frame
@@ -923,7 +955,7 @@ const originRect = (o) => (o.el && o.el.isConnected ? o.el.getBoundingClientRect
 const originRadius = (o, r) => (o.el && o.el.isConnected ? cornerOf(o.el, r) : (o.radius || Math.min(r.height / 2, 16)))
 const panels = new WeakMap()
 
-export function morphPanelIn(panel, origin, { squeeze = 0 } = {}) {
+export function morphPanelIn(panel, origin, { squeeze = 0, side = false } = {}) {
   if (!panel || !origin || reducedMotion()) return
   panels.get(panel)?.finish()
   const parent = panel.parentElement
@@ -961,7 +993,7 @@ export function morphPanelIn(panel, origin, { squeeze = 0 } = {}) {
     setClip(panel, '')
     const to = panel.getBoundingClientRect()
     const toR = cornerOf(panel, to)
-    let genie = genieShape(from, fromR, to, toR, t, 'a')
+    let genie = (side ? sideGenieShape : genieShape)(from, fromR, to, toR, t, 'a')
     // (narrowed about its middle by `squeeze` halfway through, then back out)
     if (squeeze) genie = squish(genie, 1 - squeeze * Math.sin(Math.PI * clamp01(t / TOTAL)))
     const { box, pts } = genie
@@ -1003,7 +1035,7 @@ export function morphPanelIn(panel, origin, { squeeze = 0 } = {}) {
 // Close `panel` back into its origin. Call just before it closes; the real one
 // is hidden at once (`keepClass` is the class that holds it open, kept on the
 // copy). `host` is where the copy lives (it must outlast the panel).
-export function morphPanelOut(panel, origin, { keepClass = 'open', host, squeeze = 0 } = {}) {
+export function morphPanelOut(panel, origin, { keepClass = 'open', host, squeeze = 0, side = false } = {}) {
   if (!panel || !origin || reducedMotion()) return false
   panels.get(panel)?.finish()
   const from = panel.getBoundingClientRect()
@@ -1043,7 +1075,7 @@ export function morphPanelOut(panel, origin, { keepClass = 'open', host, squeeze
     const t = now - t0
     const to = originRect(origin)
     const toR = originRadius(origin, to)
-    let genie = genieShape(from, fromR, to, toR, t, 'b')
+    let genie = (side ? sideGenieShape : genieShape)(from, fromR, to, toR, t, 'b')
     if (squeeze) genie = squish(genie, 1 - squeeze * Math.sin(Math.PI * clamp01(t / TOTAL)))
     const { box, pts } = genie
     glass.draw(genie)
@@ -1163,8 +1195,9 @@ export function morphPageIn(page, row) {
     setClip(page, '')
     const to = page.getBoundingClientRect()
     // 32px corners all the way out (the page is square once it has landed)
-    // …squeezed 20% in at its top and bottom halfway through
-    const genie = rectShape(from, fromR, to, 32, t, PAGE_TOTAL, 0.2 * Math.sin(Math.PI * clamp01(t / PAGE_TOTAL)))
+    // …squeezed 10% in at its top and bottom halfway through (20% before
+    // SQUEEZE_SCALE)
+    const genie = rectShape(from, fromR, to, 32, t, PAGE_TOTAL, 0.2 * SQUEEZE_SCALE * Math.sin(Math.PI * clamp01(t / PAGE_TOTAL)))
     const { box, pts } = genie
     glass.draw(genie)
     // The page itself grows on a gentler curve than the shape, so while its
@@ -1259,7 +1292,7 @@ export function morphPageOut(page, row) {
     const t = now - t0
     const to = row.isConnected ? rowPill(row) : null
     if (!to) { finish(); return }
-    const genie = rectShape(from, 32, to, to.height / 2, t, PAGE_TOTAL, 0.2 * Math.sin(Math.PI * clamp01(t / PAGE_TOTAL)))
+    const genie = rectShape(from, 32, to, to.height / 2, t, PAGE_TOTAL, 0.2 * SQUEEZE_SCALE * Math.sin(Math.PI * clamp01(t / PAGE_TOTAL)))
     const { box, pts } = genie
     glass.draw(genie)
     const f = t / PAGE_TOTAL

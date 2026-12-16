@@ -92,6 +92,30 @@
           log('loaded: ' + describe(k0, r0))
         } else log('loaded mid-change: ' + describe(k0, r0))
         var decidedW = plausible(r0) ? r0.w : 0
+        // Open sideways, iOS sometimes loads the window full height, then
+        // brings in a band for the clock and Wi-Fi along the top (669 → 587
+        // tall). With the page laid out 1000px wide that second change can
+        // collapse its window to nothing (a height of 0) for good: every
+        // touch then lands on nothing. So when the window's height moves
+        // (not for the keyboard) or collapses, the page loads again, fresh.
+        var loadedH = loadedScale ? r0.h : 0
+        var collapsedSince = 0
+        function typing() {
+          var a = document.activeElement
+          return !!a && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA' || a.isContentEditable)
+        }
+        function reloadFor(why, k, r) {
+          // (at most 3 reloads in 10s, in case the readings ever see-saw)
+          var recent = []
+          try { recent = JSON.parse(sessionStorage.getItem('duo-reloads') || '[]') } catch (e) {}
+          recent = recent.filter(function (t) { return Date.now() - t < 10000 })
+          if (recent.length >= 3) { log('(reloaded 3 times already, not again) ' + why + describe(k, r)); return false }
+          recent.push(Date.now())
+          try { sessionStorage.setItem('duo-reloads', JSON.stringify(recent)) } catch (e) {}
+          log('reloading for: ' + why + describe(k, r))
+          location.reload()
+          return true
+        }
 
         // Afterwards: when the width changes (folding, unfolding, turning —
         // the keyboard and scrolling only change the height), wait until the
@@ -101,8 +125,20 @@
           clearTimeout(timer); timer = 0
           if (document.hidden) return
           var r = read()
-          if (!plausible(r)) { prev = null; again(); return }
-          if (Math.abs(r.w - decidedW) < 2 && !prev) return
+          if (!plausible(r)) {
+            prev = null
+            if (loadedScale && r.w > 800 && r.h < 300 && !typing()) {
+              if (!collapsedSince) collapsedSince = Date.now()
+              else if (Date.now() - collapsedSince > 1500) {
+                collapsedSince = 0
+                if (reloadFor('window collapsed, ', classify(r), r)) return
+              }
+            } else collapsedSince = 0
+            again(); return
+          }
+          collapsedSince = 0
+          var heightMoved = loadedScale > 0 && Math.abs(r.h - loadedH) > 20 && !typing()
+          if (Math.abs(r.w - decidedW) < 2 && !heightMoved && !prev) return
           // the same reading twice, a quarter-second apart, or 3s of trying
           var key = Math.round(r.w) + 'x' + Math.round(r.h)
           if (!prev || prev !== key) {
@@ -114,21 +150,11 @@
           decidedW = r.w
           var k = classify(r)
           var wide = k.name === 'inner' && k.land
-          var needReload = wide ? Math.abs(r.w / 1000 - loadedScale) > 0.02 : loadedScale > 0
-          if (needReload) {
-            // (at most 3 reloads in 10s, in case the readings ever see-saw)
-            var recent = []
-            try { recent = JSON.parse(sessionStorage.getItem('duo-reloads') || '[]') } catch (e) {}
-            recent = recent.filter(function (t) { return Date.now() - t < 10000 })
-            if (recent.length < 3) {
-              recent.push(Date.now())
-              try { sessionStorage.setItem('duo-reloads', JSON.stringify(recent)) } catch (e) {}
-              log('reloading for: ' + describe(k, r))
-              location.reload()
-              return
-            }
-            log('(reloaded 3 times already, not again) ' + describe(k, r))
-          }
+          var needReload = wide
+            ? Math.abs(r.w / 1000 - loadedScale) > 0.02 || (Math.abs(r.h - loadedH) > 20 && !typing())
+            : loadedScale > 0
+          if (needReload && reloadFor('', k, r)) return
+          if (wide) loadedH = r.h
           setClasses(k, r)
           log(describe(k, r))
         }

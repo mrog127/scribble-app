@@ -6,119 +6,140 @@
     <!-- iPhone Duo (foldable). Safari doesn't name the model, so it's told
          apart by shape: both its screens are far squarer than any other
          iPhone's (about 1:1.45 either way up, against 1:2.2). The open screen
-         is the larger (short side 560px+). Measured from the visible window
-         (not screen.width, which can report the other screen), and only
-         re-checked when the width changes — the keyboard changes the height.
+         is the larger (long side 800+). Measured from the visible window
+         (not screen.width, which can report the other screen).
          • Folded: the phone layout; upright, the control bar is a rail down
            the right edge, under the camera and clock (styles/duo.css)
          • Open upright: the normal phone layout
          • Open sideways: the desktop's two-column layout, by laying the page
            out 1000px wide and shrinking it to fit (that layout starts at
-           1000px), stretched closer to the screen's edges (styles/duo.css) -->
+           1000px), stretched closer to the screen's edges (styles/duo.css)
+         iOS only honours that 1000px setting when the page loads: changed
+         later it keeps the old zoom and maps taps to the old layout. So when
+         a fold, unfold or turn needs it switched on or off, the page reloads
+         (from the phone, in a fraction of a second, on the same Easel). -->
     <script>
       (function () {
         if (!/iPhone/.test(navigator.userAgent)) return
         var meta = document.getElementById('viewport-meta')
         var base = 'viewport-fit=cover, interactive-widget=resizes-content'
-        var lastW = 0, lastKey = '', lastTouch = 0, retry = 0, widthChangedAt = 0
-        var lastLayout = '', flips = [], frozen = false
-        function apply() {
-          // While the page is being touched or scrolled, iOS can report the
-          // visible area mid-change (and scaled oddly when the page is laid
-          // out wider than the screen); folding and turning don't happen
-          // mid-scroll, so wait until it's still
-          if (Date.now() - lastTouch < 700) {
-            clearTimeout(retry)
-            retry = setTimeout(apply, 750)
-            return
-          }
+        var c = document.documentElement.classList
+        function read() {
           var vv = window.visualViewport
           // Size on screen in points, whatever width the page is laid out at
-          var w = vv ? vv.width * vv.scale : window.innerWidth
-          var h = vv ? vv.height * vv.scale : window.innerHeight
-          // Only a change of width means the phone was folded, unfolded or
-          // turned. Height alone changes for other reasons (the keyboard,
-          // and iOS mid-scroll), so a change of height only counts in the
-          // couple of seconds after a change of width, when iOS can report
-          // the new width before the new height
-          if (Math.abs(w - lastW) >= 2) widthChangedAt = Date.now()
-          else if (Date.now() - widthChangedAt > 2000) return
-          var a = document.activeElement
-          var typing = !!a && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA' || a.isContentEditable)
-          if (typing && Math.abs(w - lastW) < 2) return
-          var key = Math.round(w) + 'x' + Math.round(h)
-          if (key === lastKey) return
-          lastKey = key
-          lastW = w
-          var long = Math.max(w, h), short = Math.min(w, h)
-          // Other iPhones run about 1:2.2. Folded, iOS keeps a column for the
-          // camera and clock outside the app's window, leaving it about
-          // 378×678 (1:1.8); open it's about 626×890. Open is the one whose
-          // long side is 800+.
-          // (The iPhone SE is nearly the same shape as the folded Duo, but a
-          // 2x screen; the Duo's are 3x.)
-          var screenName = long / short < 1.95 && window.devicePixelRatio >= 3 ? (long >= 800 ? 'inner' : 'outer') : null
-          var land = w > h
-          // Each layout change resizes the page, which brings another reading:
-          // if the layout keeps changing back and forth, stop and keep the
-          // current one until the phone is next turned or reopened
-          var layout = (screenName || 'phone') + (land ? '-land' : '')
-          if (lastLayout && layout !== lastLayout) {
-            if (frozen) return
-            flips = flips.filter(function (t) { return Date.now() - t < 3000 }).concat(Date.now())
-            if (flips.length >= 6) { frozen = true; (window.__duoLog = window.__duoLog || []).push('stopped: layout kept changing'); return }
+          return {
+            w: vv ? vv.width * vv.scale : window.innerWidth,
+            h: vv ? vv.height * vv.scale : window.innerHeight,
+            vv: vv
           }
-          lastLayout = layout
-          var c = document.documentElement.classList
-          c.toggle('duo', !!screenName)
-          c.toggle('duo-outer', screenName === 'outer')
-          c.toggle('duo-inner', screenName === 'inner')
-          c.toggle('duo-landscape', !!screenName && land)
-          // Front screen, upright: the control bar as a rail down the right edge,
-          // in the column under the camera and clock (styles/duo.css)
-          c.toggle('duo-rail', screenName === 'outer' && !land)
-          // Open sideways, iOS sometimes starts the app's window below a band
-          // it keeps for the clock and Wi-Fi (about 548pt tall instead of
-          // 626); then the page drops its own top spacing (styles/duo.css)
-          c.toggle('duo-topband', screenName === 'inner' && land && h / w < 0.66)
-          // 40pt on the actual screen, in the page's (scaled-down) pixels
-          document.documentElement.style.setProperty('--duo-edge', (screenName === 'inner' && land ? 40 * 1000 / w : 40).toFixed(1) + 'px')
-          window.__duo = (screenName ? screenName + (land ? ' landscape' : ' portrait') : 'not a Duo') + ', window ' + Math.round(w) + 'x' + Math.round(h)
-            + ', screen ' + screen.width + 'x' + screen.height + ', layout ' + window.innerWidth + 'x' + window.innerHeight
-          ;(window.__duoLog = window.__duoLog || []).push(new Date().toLocaleTimeString('en-US', { hour12: false }) + ' ' + window.__duo
-            + ', visible ' + (vv ? Math.round(vv.width) + 'x' + Math.round(vv.height) + ' @' + vv.scale.toFixed(3) : '?'))
+        }
+        // Mid-fold iOS reports nonsense (a height of 0 or 212, a width of
+        // 1490); a reading counts only if it could be a whole screen
+        function plausible(r) {
+          var long = Math.max(r.w, r.h), short = Math.min(r.w, r.h)
+          return short >= 300 && long <= 1100
+        }
+        function classify(r) {
+          var long = Math.max(r.w, r.h), short = Math.min(r.w, r.h)
+          // Other iPhones run about 1:2.2; the Duo about 1:1.45. (The iPhone
+          // SE is nearly the folded Duo's shape, but a 2x screen; the Duo's
+          // are 3x.)
+          var name = long / short < 1.95 && window.devicePixelRatio >= 3 ? (long >= 800 ? 'inner' : 'outer') : null
+          return { name: name, land: r.w > r.h }
+        }
+        function log(text) {
+          var line = new Date().toLocaleTimeString('en-US', { hour12: false }) + ' ' + text
+          ;(window.__duoLog = window.__duoLog || []).push(line)
           // Kept across launches too, so a check that went wrong can be read
           // from the load report after reopening (TEMPORARY, with it)
           try {
             var kept = JSON.parse(localStorage.getItem('easels-duo-log') || '[]')
-            kept.push(new Date().toLocaleString('en-US', { hour12: false }) + ' ' + window.__duoLog[window.__duoLog.length - 1].replace(/^\S+ /, ''))
+            kept.push(new Date().toLocaleDateString('en-US') + ' ' + line)
             localStorage.setItem('easels-duo-log', JSON.stringify(kept.slice(-40)))
           } catch (e) {}
-          var content = screenName === 'inner' && land
-            ? 'width=1000, initial-scale=' + (w / 1000).toFixed(3) + ', ' + base
-            : 'width=device-width, initial-scale=1.0, ' + base
-          if (meta.getAttribute('content') !== content) meta.setAttribute('content', content)
         }
-        // Folding or unfolding, iOS reports the window's new size in steps
-        // (the width can land before the height), so look again once it has
-        // settled
-        function settle() {
-          apply()
-          setTimeout(apply, 150)
-          setTimeout(apply, 500)
-          setTimeout(apply, 1200)
+        function describe(k, r) {
+          return (k.name ? k.name + (k.land ? ' landscape' : ' portrait') : 'not a Duo') + ', window ' + Math.round(r.w) + 'x' + Math.round(r.h)
+            + ', layout ' + window.innerWidth + 'x' + window.innerHeight
+            + (r.vv ? ' @' + r.vv.scale.toFixed(3) : '')
         }
-        function touched() { lastTouch = Date.now() }
-        document.addEventListener('touchstart', touched, { capture: true, passive: true })
-        document.addEventListener('touchmove', touched, { capture: true, passive: true })
-        document.addEventListener('scroll', touched, { capture: true, passive: true })
-        apply()
-        window.addEventListener('resize', settle)
-        if (window.visualViewport) window.visualViewport.addEventListener('resize', settle)
-        function fresh() { frozen = false; flips = []; settle() }
-        window.addEventListener('orientationchange', fresh)
-        window.addEventListener('pageshow', settle)
-        document.addEventListener('visibilitychange', function () { if (!document.hidden) fresh() })
+        function setClasses(k, r) {
+          c.toggle('duo', !!k.name)
+          c.toggle('duo-outer', k.name === 'outer')
+          c.toggle('duo-inner', k.name === 'inner')
+          c.toggle('duo-landscape', !!k.name && k.land)
+          // Front screen, upright: the control bar as a rail down the right
+          // edge, in the column under the camera and clock (styles/duo.css)
+          c.toggle('duo-rail', k.name === 'outer' && !k.land)
+          // Open sideways, iOS sometimes starts the app's window below a band
+          // it keeps for the clock and Wi-Fi; then the page drops its own top
+          // spacing (styles/duo.css)
+          c.toggle('duo-topband', k.name === 'inner' && k.land && r.h / r.w < 0.66)
+          // 40pt on the actual screen, in the page's (scaled-down) pixels
+          document.documentElement.style.setProperty('--duo-edge', (k.name === 'inner' && k.land ? 40 * 1000 / r.w : 40).toFixed(1) + 'px')
+          window.__duo = describe(k, r)
+        }
+
+        // On load: lay the page out for the screen it's on
+        var r0 = read(), k0 = classify(r0)
+        var loadedScale = 0   // the zoom the 1000px layout was loaded at (0: not loaded wide)
+        if (plausible(r0)) {
+          setClasses(k0, r0)
+          if (k0.name === 'inner' && k0.land) {
+            loadedScale = r0.w / 1000
+            meta.setAttribute('content', 'width=1000, initial-scale=' + loadedScale.toFixed(3) + ', ' + base)
+          }
+          log('loaded: ' + describe(k0, r0))
+        } else log('loaded mid-change: ' + describe(k0, r0))
+        var decidedW = plausible(r0) ? r0.w : 0
+
+        // Afterwards: when the width changes (folding, unfolding, turning —
+        // the keyboard and scrolling only change the height), wait until the
+        // readings hold still, then follow them
+        var timer = 0, prev = null, waitedSince = 0
+        function check() {
+          clearTimeout(timer)
+          var a = document.activeElement
+          if (a && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA' || a.isContentEditable)) return
+          var r = read()
+          if (!plausible(r)) { prev = null; again(); return }
+          if (Math.abs(r.w - decidedW) < 2 && !prev) return
+          // the same reading twice, a quarter-second apart, or 3s of trying
+          var key = Math.round(r.w) + 'x' + Math.round(r.h)
+          if (!prev || prev !== key) {
+            if (!prev) waitedSince = Date.now()
+            prev = key
+            if (Date.now() - waitedSince < 3000) { again(); return }
+          }
+          prev = null
+          decidedW = r.w
+          var k = classify(r)
+          var wide = k.name === 'inner' && k.land
+          var needReload = wide ? Math.abs(r.w / 1000 - loadedScale) > 0.02 : loadedScale > 0
+          if (needReload) {
+            // (at most 3 reloads in 10s, in case the readings ever see-saw)
+            var recent = []
+            try { recent = JSON.parse(sessionStorage.getItem('duo-reloads') || '[]') } catch (e) {}
+            recent = recent.filter(function (t) { return Date.now() - t < 10000 })
+            if (recent.length < 3) {
+              recent.push(Date.now())
+              try { sessionStorage.setItem('duo-reloads', JSON.stringify(recent)) } catch (e) {}
+              log('reloading for: ' + describe(k, r))
+              location.reload()
+              return
+            }
+            log('(reloaded 3 times already, not again) ' + describe(k, r))
+          }
+          setClasses(k, r)
+          log(describe(k, r))
+        }
+        function again() { clearTimeout(timer); timer = setTimeout(check, 250) }
+        window.addEventListener('resize', again)
+        if (window.visualViewport) window.visualViewport.addEventListener('resize', again)
+        window.addEventListener('orientationchange', again)
+        window.addEventListener('pageshow', again)
+        document.addEventListener('visibilitychange', function () { if (!document.hidden) again() })
+        if (!plausible(r0)) again()
       })()
     </script>
     <meta name="apple-mobile-web-app-capable" content="yes" />

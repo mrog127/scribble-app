@@ -272,7 +272,7 @@ export default function CategoryPage({ categoryId, collapsed = false, onToggleCo
     >
       <div
         className="page-header"
-        style={{ opacity: headerOpacity, transform: `translateY(${headerTranslate}px)` }}
+        style={{ opacity: headerOpacity, transform: `translateY(${headerTranslate}px)`, '--head-fade': headerOpacity, '--head-shift': `${headerTranslate}px` }}
       >
         <div className="category-header-row">
           {renaming ? (

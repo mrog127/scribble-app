@@ -492,10 +492,23 @@ html.duo #app .project-bottom-bar .project-add-btn svg * { stroke: var(--accent-
 /* ---- Front screen: page-header buttons in the column, under the camera ----
    An Easel page's New canvas and ⋯ go in a Liquid Glass pill, the Gallery's
    Settings in a glass circle; Expand / Collapse stays in the header. The
-   page header is the reference box for these (it's transformed), and runs
-   the full width of the screen, so they're placed from its right edge. */
+   app frame is the reference box for these, so they stay put while the
+   page scrolls. */
 html.duo-rail {
-  --duo-col-btn: calc(var(--duo-col) / 2 - 24px);   /* right edge of a 48px button centred in the column */
+  /* right edge of a 48px button centred in the column, from the app
+     frame's right edge (the reference box: the page header's transform is
+     dropped below, so these stay put while the page scrolls) */
+  --duo-col-btn: var(--duo-btn-right);
+}
+html.duo-rail #app .page > .page-header { transform: none !important; opacity: 1 !important; }
+/* (so the header's fade and lift on scroll, set on it by the pages, move to
+   everything in it but these column buttons: --head-fade / --head-shift) */
+html.duo-rail #app .page > .page-header > *:not(.home-settings-btn):not(.category-header-row),
+html.duo-rail #app .page > .page-header > .category-header-row > *:not(.category-header-actions),
+html.duo-rail #app .page > .page-header .category-header-actions > .category-header-btn:nth-child(1),
+html.duo-rail #app .page > .page-header > .home-settings-btn.home-expand-btn {
+  opacity: var(--head-fade, 1);
+  translate: 0 var(--head-shift, 0px);
 }
 html.duo-rail #app .page .category-header-actions::before {
   content: '';

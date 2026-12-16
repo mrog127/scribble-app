@@ -1177,7 +1177,7 @@ export default function ActivePage({
       onScroll={handleScroll}
       style={{ '--accent-base': getHomeAccent().base, '--accent-dark': getHomeAccent().dark, '--accent-light': getHomeAccent().light, '--accent-base-rgb': getHomeAccent().baseRgb }}
     >
-      <div className="page-header" style={{ opacity: headerOpacity, transform: `translateY(${headerTranslate}px)` }}>
+      <div className="page-header" style={{ opacity: headerOpacity, transform: `translateY(${headerTranslate}px)`, '--head-fade': headerOpacity, '--head-shift': `${headerTranslate}px` }}>
         {/* Settings gear — right edge, in the same place it has always sat.
             Mobile only; desktop reaches Settings from the sidebar nav. */}
         {/* Expand / collapse the Gallery — just left of the gear */}
@@ -1230,7 +1230,7 @@ export default function ActivePage({
           "Gallery" with its icon, and the expand / collapse button */}
       <div className="category-page gallery-desk-head">
         {/* Moves and fades with the scroll, as an Easel page's header does */}
-        <div className="page-header" style={{ opacity: headerOpacity, transform: `translateY(${headerTranslate}px)` }}>
+        <div className="page-header" style={{ opacity: headerOpacity, transform: `translateY(${headerTranslate}px)`, '--head-fade': headerOpacity, '--head-shift': `${headerTranslate}px` }}>
           <div className="category-header-row">
             {/* The Gallery's icon on a white disc after the title, as an
                 Easel page's badge follows its name */}
